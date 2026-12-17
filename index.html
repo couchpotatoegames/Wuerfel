@@ -20,13 +20,15 @@
     h1{margin:0;font-size:2rem}
     .sub{margin:6px 0 0;color:var(--muted)}
     .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(30,40,80,.05);margin-top:14px}
-    .label{display:block;font-weight:700;margin:0 0 8px;font-size:.95rem}
-    .choices{display:flex;gap:10px;flex-wrap:wrap}
-    .choice{min-width:56px;min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid #dbe1f0;background:#fff;color:#3a4155;font:inherit;font-weight:800;cursor:pointer}
+    .label{display:block;font-weight:700;margin:0 0 6px;font-size:.9rem}
+    .choices{display:flex;gap:8px;flex-wrap:wrap}
+    .choices.choices-stack{flex-direction:column;align-items:stretch;gap:6px}
+    .choice-row{display:flex;gap:6px;flex-wrap:nowrap}
+    .choice{min-width:0;min-height:40px;padding:8px 8px;border-radius:10px;border:2px solid #dbe1f0;background:#fff;color:#3a4155;font:inherit;font-size:.88rem;font-weight:800;cursor:pointer;white-space:nowrap;flex:1 1 0;text-align:center}
     .choice[aria-pressed="true"]{background:#eef2ff;border-color:var(--accent);color:#2f55d4;box-shadow:0 4px 12px rgba(91,124,250,.16)}
+    .choice:disabled{opacity:.45;cursor:not-allowed}
     .choice:focus-visible,.roll:focus-visible{outline:3px solid #c9d6ff;outline-offset:2px}
-    .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-    @media (max-width:640px){.row{grid-template-columns:1fr}}
+    .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
     .roll{width:100%;margin-top:16px;min-height:56px;border:0;border-radius:16px;background:linear-gradient(180deg,#6a88ff,#5676f2);color:#fff;font:inherit;font-size:1.15rem;font-weight:800;cursor:pointer;box-shadow:0 10px 22px rgba(91,124,250,.25)}
     .roll:hover{filter:brightness(.98)}
     .roll:active{transform:translateY(1px)}
@@ -36,18 +38,34 @@
     .total{font-size:.95rem;color:var(--muted)}
     .total strong{color:var(--ink);font-size:1.1rem}
 
-    .dice{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:16px;align-items:start}
+    .dice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 6px;align-items:start;justify-items:center;padding:10px 0}
+    .dice.single{grid-template-columns:1fr;}
+    .dice.pair{grid-template-columns:repeat(2,minmax(0,1fr));max-width:360px;margin-left:auto;margin-right:auto;}
     .die-wrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+    @media (max-width:480px){
+      .dice{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 4px;}
+      .dice.single{grid-template-columns:1fr;}
+      .dice.pair{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;}
+      .cube{width:56px;height:56px;border-radius:10px;}
+      .cube.poly-die{width:62px;height:62px;}
+      .poly{width:62px;height:62px;}
+      .pips{width:38px;height:38px;gap:3px;padding:2px;}
+      .pip{width:8px;height:8px;}
+      .cube.coin-die{width:60px;height:60px;border-width:3px !important;}
+      .coin-face,.coin-face svg{width:46px;height:46px;}
+      .coin-zahl{font-size:1.2rem;}
+      .poly .num{font-size:1.3rem;}
+    }
     .die-kind{font-size:.78rem;font-weight:700;color:#7a8193;letter-spacing:.03em}
 
     .cube{
-      width:96px;height:96px;border-radius:18px;position:relative;
+      width:70px;height:70px;border-radius:14px;position:relative;
       background:
         radial-gradient(circle at 28% 25%, #ffffff 0%, #fffaf0 35%, #f0e8d8 100%);
       border:2px solid #d8cfbf;
       box-shadow:
-        0 8px 0 #d6cabb,
-        0 14px 18px rgba(40,30,20,.16),
+        0 6px 0 #d6cabb,
+        0 10px 14px rgba(40,30,20,.16),
         inset 0 2px 3px rgba(255,255,255,.9);
       display:flex;align-items:center;justify-content:center;
       transform-origin:50% 60%;
@@ -62,26 +80,39 @@
 
     /* Polyeder-Würfel: Form selbst ist der Würfel */
     .cube.poly-die{
-      width:104px;height:104px;border:0 !important;border-radius:0;background:none !important;box-shadow:none !important;
+      width:76px;height:76px;border:0 !important;border-radius:0;background:none !important;box-shadow:none !important;
       filter:none;
     }
     .cube.poly-die::before{display:none}
     .die-wrap.max .cube.poly-die,.die-wrap.min .cube.poly-die{box-shadow:none !important;border:0 !important;background:none !important;}
 
     /* W6 pips */
-    .pips{width:68px;height:68px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:6px;padding:4px}
-    .pip{width:14px;height:14px;border-radius:50%;background:transparent;justify-self:center;align-self:center}
+    .pips{width:48px;height:48px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px;padding:3px}
+    .pip{width:10px;height:10px;border-radius:50%;background:transparent;justify-self:center;align-self:center}
     .pip.on{background:radial-gradient(circle at 35% 35%, #4a4540 0%, #1f1c19 70%);box-shadow:inset 0 1px 2px rgba(255,255,255,.25)}
 
     /* W8/W10 number die */
     .poly{
-      width:104px;height:104px;display:flex;align-items:center;justify-content:center;position:relative;
+      width:76px;height:76px;display:flex;align-items:center;justify-content:center;position:relative;
     }
-    .poly svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 5px 0 rgba(0,0,0,.12)) drop-shadow(0 10px 10px rgba(30,30,50,.12))}
-    .poly .num{position:absolute;z-index:2;font-size:2.2rem;font-weight:900;color:#34406f;line-height:1;text-shadow:0 1px 0 rgba(255,255,255,.5);left:50%;top:58%;transform:translate(-50%,-50%)}
+    .poly svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 3px 0 rgba(0,0,0,.12)) drop-shadow(0 6px 6px rgba(30,30,50,.12))}
+    .poly .num{position:absolute;z-index:2;font-size:1.7rem;font-weight:900;color:#34406f;line-height:1;text-shadow:0 1px 0 rgba(255,255,255,.5);left:50%;top:58%;transform:translate(-50%,-50%)}
     .poly .edge{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1.2}
     .die-wrap.max .poly .num{color:#1f7a55}
     .die-wrap.min .poly .num{color:#c05a2b}
+
+    /* Coin */
+    .cube.coin-die{
+      width:74px;height:74px;border-radius:50%;
+      background:radial-gradient(circle at 32% 28%, #ffe9a6 0%, #f7c948 35%, #e3a61b 70%, #c8830f 100%) !important;
+      border:4px solid #d89a1a !important;
+      box-shadow:0 5px 0 #b97a10, 0 10px 14px rgba(60,35,5,.22), inset 0 2px 4px rgba(255,255,255,.7), inset 0 -4px 8px rgba(140,70,0,.18) !important;
+    }
+    .cube.coin-die::before{inset:6px;border-radius:50%;border:2px solid rgba(255,245,190,.65);}
+    .coin-face{width:56px;height:56px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+    .coin-face svg{width:56px;height:56px;display:block}
+    .coin-zahl{font-size:1.6rem;font-weight:900;color:#7a4300;text-shadow:0 1px 0 rgba(255,235,170,.8);line-height:1;font-variant-numeric:tabular-nums}
+    .coin-label{font-size:.72rem;font-weight:800;color:#8a5a10;letter-spacing:.02em;margin-top:-2px}
 
     /* roll animation */
     .rolling .cube{animation:tumble .55s ease-in-out}
@@ -112,26 +143,35 @@
       <p class="sub">Wähle Anzahl und Art – dann würfeln.</p>
     </header>
 
-    <section class="card" aria-labelledby="settingsTitle">
-      <h2 id="settingsTitle" style="margin:0 0 14px;font-size:1.1rem">Einstellungen</h2>
+    <section class="card" aria-label="Einstellungen">
       <div class="row">
         <div>
-          <span class="label" id="countLabel">Anzahl der Würfel</span>
-          <div class="choices" role="group" aria-labelledby="countLabel" id="countChoices">
-            <button type="button" class="choice" data-count="1" aria-pressed="false">1</button>
-            <button type="button" class="choice" data-count="2" aria-pressed="true">2</button>
-            <button type="button" class="choice" data-count="3" aria-pressed="false">3</button>
-            <button type="button" class="choice" data-count="4" aria-pressed="false">4</button>
-            <button type="button" class="choice" data-count="5" aria-pressed="false">5</button>
+          <span class="label" id="countLabel">Anzahl</span>
+          <div class="choices choices-stack" role="group" aria-labelledby="countLabel" id="countChoices">
+            <div class="choice-row">
+              <button type="button" class="choice" data-count="1" aria-pressed="false">1</button>
+              <button type="button" class="choice" data-count="2" aria-pressed="true">2</button>
+              <button type="button" class="choice" data-count="3" aria-pressed="false">3</button>
+            </div>
+            <div class="choice-row">
+              <button type="button" class="choice" data-count="4" aria-pressed="false">4</button>
+              <button type="button" class="choice" data-count="5" aria-pressed="false">5</button>
+              <button type="button" class="choice" data-count="6" aria-pressed="false">6</button>
+            </div>
           </div>
         </div>
         <div>
           <span class="label" id="typeLabel">Würfelart</span>
-          <div class="choices" role="group" aria-labelledby="typeLabel" id="typeChoices">
-            <button type="button" class="choice" data-sides="6" aria-pressed="true">W6</button>
-            <button type="button" class="choice" data-sides="8" aria-pressed="false">W8</button>
-            <button type="button" class="choice" data-sides="10" aria-pressed="false">W10</button>
-            <button type="button" class="choice" data-sides="12" aria-pressed="false">W12</button>
+          <div class="choices choices-stack" role="group" aria-labelledby="typeLabel" id="typeChoices">
+            <div class="choice-row">
+              <button type="button" class="choice" data-sides="coin" aria-pressed="false">Münze</button>
+              <button type="button" class="choice" data-sides="6" aria-pressed="true">W6</button>
+            </div>
+            <div class="choice-row">
+              <button type="button" class="choice" data-sides="8" aria-pressed="false">W8</button>
+              <button type="button" class="choice" data-sides="10" aria-pressed="false">W10</button>
+              <button type="button" class="choice" data-sides="12" aria-pressed="false">W12</button>
+            </div>
           </div>
         </div>
       </div>
@@ -162,22 +202,46 @@
   const historyEl = document.getElementById('history');
 
   let count = 2;
-  let sides = 6;
+  let sides = 6; // number (6/8/10/12) or 'coin'
   let history = [];
   let rolling = false;
 
-  function setupGroup(container, attr, onPick) {
-    container.addEventListener('click', (e) => {
-      const btn = e.target.closest('button[' + attr + ']');
-      if (!btn) return;
-      container.querySelectorAll('button[' + attr + ']').forEach(b => b.setAttribute('aria-pressed', 'false'));
-      btn.setAttribute('aria-pressed', 'true');
-      onPick(Number(btn.getAttribute(attr)));
+  function isCoin() { return sides === 'coin'; }
+
+  function setCount(v) {
+    count = v;
+    countChoices.querySelectorAll('button[data-count]').forEach(b => {
+      b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-count')) === v));
     });
   }
 
-  setupGroup(countChoices, 'data-count', (v) => { count = v; renderDice(null); });
-  setupGroup(typeChoices, 'data-sides', (v) => { sides = v; renderDice(null); });
+  function syncCountForSides() {
+    const coin = isCoin();
+    countChoices.querySelectorAll('button[data-count]').forEach(b => {
+      const n = Number(b.getAttribute('data-count'));
+      b.disabled = coin && n !== 1;
+    });
+    if (coin && count !== 1) setCount(1);
+  }
+
+  countChoices.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-count]');
+    if (!btn || btn.disabled) return;
+    const v = Number(btn.getAttribute('data-count'));
+    if (isCoin() && v !== 1) return;
+    setCount(v);
+    renderDice(null);
+  });
+
+  typeChoices.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-sides]');
+    if (!btn) return;
+    const raw = btn.getAttribute('data-sides');
+    sides = raw === 'coin' ? 'coin' : Number(raw);
+    typeChoices.querySelectorAll('button[data-sides]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    syncCountForSides();
+    renderDice(null);
+  });
 
   function rand(max) {
     if (window.crypto && crypto.getRandomValues) {
@@ -205,10 +269,52 @@
     {id:'amber',  light:'#ffe8a8', mid:'#ffc84a', dark:'#f0a820', stroke:'#c96f00', edge:'#e08f10', num:'#7a3f00', pip:'#6a3200', cubeA:'#ffedb8', cubeB:'#ffc84f', cubeBorder:'#e09f1a', cubeShadow:'#e6aa2a'},
     {id:'green',  light:'#d8f2ce', mid:'#9fdd86', dark:'#6fc45a', stroke:'#2f8f42', edge:'#4eae60', num:'#176232', pip:'#125228', cubeA:'#dff5d6', cubeB:'#9cdc84', cubeBorder:'#66b85a', cubeShadow:'#70c064'},
     {id:'rose',   light:'#ffd8e2', mid:'#ff9fba', dark:'#ec7292', stroke:'#cc446d', edge:'#e06086', num:'#982a50', pip:'#7f2042', cubeA:'#ffdce6', cubeB:'#ff9fba', cubeBorder:'#e67496', cubeShadow:'#e87e9c'},
-    {id:'violet', light:'#e8daff', mid:'#bf98ff', dark:'#9a70e6', stroke:'#6345bd', edge:'#7f60d8', num:'#4a24a0', pip:'#3d1a86', cubeA:'#ebe0ff', cubeB:'#bc95ff', cubeBorder:'#9a78e0', cubeShadow:'#a282e4'}
+    {id:'violet', light:'#e8daff', mid:'#bf98ff', dark:'#9a70e6', stroke:'#6345bd', edge:'#7f60d8', num:'#4a24a0', pip:'#3d1a86', cubeA:'#ebe0ff', cubeB:'#bc95ff', cubeBorder:'#9a78e0', cubeShadow:'#a282e4'},
+    {id:'teal',   light:'#d2f4ee', mid:'#7ed7c8', dark:'#49b8a4', stroke:'#1f8f7d', edge:'#3aa892', num:'#0f6658', pip:'#0d544a', cubeA:'#dcf7f2', cubeB:'#7fd8c8', cubeBorder:'#52bea8', cubeShadow:'#5ecab4'}
   ];
 
   function colorFor(index){ return PALETTE[index % PALETTE.length]; }
+
+  const COIN_LOGO_SVG = `
+    <svg viewBox="8 10 244 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="CouchPotato Logo">
+      <defs>
+        <linearGradient id="cpPot" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stop-color="#e7bf86"/>
+          <stop offset="100%" stop-color="#c98f58"/>
+        </linearGradient>
+        <linearGradient id="cpCouch" x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stop-color="#95b2da"/>
+          <stop offset="100%" stop-color="#6f8fbe"/>
+        </linearGradient>
+      </defs>
+      <rect x="28" y="78" rx="18" ry="18" width="204" height="58" fill="url(#cpCouch)"/>
+      <rect x="48" y="52" rx="16" ry="16" width="164" height="54" fill="#8aa7d3"/>
+      <rect x="18" y="88" rx="16" ry="16" width="34" height="52" fill="#7a99c8"/>
+      <rect x="208" y="88" rx="16" ry="16" width="34" height="52" fill="#7a99c8"/>
+      <rect x="70" y="102" rx="10" ry="10" width="120" height="26" fill="#9bb6de" opacity=".75"/>
+      <rect x="44" y="132" rx="5" ry="5" width="18" height="18" fill="#8a6a4f"/>
+      <rect x="198" y="132" rx="5" ry="5" width="18" height="18" fill="#8a6a4f"/>
+      <ellipse cx="130" cy="68" rx="44" ry="52" fill="url(#cpPot)" stroke="#b07a45" stroke-width="2.5"/>
+      <ellipse cx="112" cy="42" rx="5" ry="3.5" fill="#d8b07a" opacity=".8"/>
+      <ellipse cx="152" cy="78" rx="4.5" ry="3" fill="#d8b07a" opacity=".75"/>
+      <ellipse cx="118" cy="88" rx="3.5" ry="2.5" fill="#d8b07a" opacity=".7"/>
+      <circle cx="118" cy="62" r="3.8" fill="#4a3728"/>
+      <circle cx="145" cy="62" r="3.8" fill="#4a3728"/>
+      <circle cx="119.5" cy="60.5" r="1.2" fill="#fff"/>
+      <circle cx="146.5" cy="60.5" r="1.2" fill="#fff"/>
+      <path d="M121 76 Q131 84 141 76" fill="none" stroke="#6a4a34" stroke-width="2.6" stroke-linecap="round"/>
+      <ellipse cx="110" cy="72" rx="5" ry="3" fill="#f2a8a0" opacity=".55"/>
+      <ellipse cx="152" cy="72" rx="5" ry="3" fill="#f2a8a0" opacity=".55"/>
+      <path d="M92 78 C78 84, 72 94, 78 102" fill="none" stroke="#b07a45" stroke-width="4" stroke-linecap="round"/>
+      <path d="M168 78 C182 84, 188 94, 182 102" fill="none" stroke="#b07a45" stroke-width="4" stroke-linecap="round"/>
+    </svg>`;
+
+  function coinFace(value) {
+    if (value === 1) {
+      return '<div class="coin-face" aria-label="Kopf">' + COIN_LOGO_SVG + '</div>';
+    }
+    return '<div class="coin-face" aria-label="Zahl"><span class="coin-zahl">42</span></div>';
+  }
 
   function pipFace(value, color) {
     const on = new Set(PIP_MAP[value] || []);
@@ -290,61 +396,87 @@
   }
 
   function faceHTML(value, sidesCount, color) {
+    if (sidesCount === 'coin') return coinFace(value);
     if (sidesCount === 6 && value >= 1 && value <= 6) return pipFace(value, color);
     return polyFace(value, sidesCount, color);
   }
 
+  function coinName(v) { return v === 1 ? 'Kopf' : 'Zahl'; }
+
   function renderDice(values, rollingNow) {
     diceEl.innerHTML = '';
+    diceEl.classList.toggle('single', count === 1);
+    diceEl.classList.toggle('pair', count === 2);
     const vals = values || Array.from({length: count}, () => null);
     const real = values ? values.filter(v => typeof v === 'number') : [];
     const min = real.length ? Math.min(...real) : null;
     const max = real.length ? Math.max(...real) : null;
+    const coin = isCoin();
 
     for (let i = 0; i < count; i++) {
       const v = vals[i];
       const color = colorFor(i);
       const wrap = document.createElement('div');
       wrap.className = 'die-wrap' + (rollingNow ? ' rolling' : '');
-      if (values && count > 1 && v === max) wrap.classList.add('max');
-      if (values && count > 1 && v === min && min !== max) wrap.classList.add('min');
+      if (!coin && values && count > 1 && v === max) wrap.classList.add('max');
+      if (!coin && values && count > 1 && v === min && min !== max) wrap.classList.add('min');
+      if (count > 1 && !rollingNow) {
+        const rot = (Math.random() * 24 - 12).toFixed(1);
+        wrap.style.transform = 'rotate(' + rot + 'deg)';
+      }
 
       const cube = document.createElement('div');
-      cube.className = 'cube' + (sides === 6 ? '' : ' poly-die');
+      cube.className = 'cube' + (coin ? ' coin-die' : (sides === 6 ? '' : ' poly-die'));
       if (sides === 6) {
         cube.style.background = 'radial-gradient(circle at 28% 25%, ' + color.cubeA + ' 0%, ' + color.mid + ' 45%, ' + color.cubeB + ' 100%)';
         cube.style.borderColor = color.cubeBorder;
         cube.style.boxShadow = '0 8px 0 ' + color.cubeShadow + ', 0 14px 18px rgba(40,30,20,.14), inset 0 2px 3px rgba(255,255,255,.9)';
       }
       if (v == null) {
-        cube.innerHTML = sides === 6 ? pipFace(1, color) : polyFace('?', sides, color);
+        if (coin) {
+          cube.innerHTML = coinFace(1);
+        } else {
+          cube.innerHTML = sides === 6 ? pipFace(1, color) : polyFace('?', sides, color);
+        }
         cube.style.opacity = '0.55';
       } else {
         cube.innerHTML = faceHTML(v, sides, color);
       }
 
-      const kind = document.createElement('div');
-      kind.className = 'die-kind';
-      kind.textContent = 'W' + sides;
       wrap.appendChild(cube);
-      wrap.appendChild(kind);
       diceEl.appendChild(wrap);
     }
 
-    if (!values) totalEl.innerHTML = 'Summe: <strong>–</strong>';
+    if (!values) totalEl.innerHTML = coin ? 'Ergebnis: <strong>–</strong>' : 'Summe: <strong>–</strong>';
+  }
+
+  function rollOne() { return rand(isCoin() ? 2 : sides); }
+
+  function coinSummary(values) {
+    const kopf = values.filter(v => v === 1).length;
+    const zahl = values.filter(v => v === 2).length;
+    const parts = [];
+    if (kopf) parts.push('Kopf ×' + kopf);
+    if (zahl) parts.push('Zahl ×' + zahl);
+    return parts.join(' · ') || '–';
   }
 
   function rollFinal() {
     const values = [];
-    for (let i = 0; i < count; i++) values.push(rand(sides));
+    for (let i = 0; i < count; i++) values.push(rollOne());
     const sum = values.reduce((a,b) => a + b, 0);
 
     renderDice(values, false);
-    totalEl.innerHTML = 'Summe: <strong>' + sum + '</strong>';
-    metaEl.textContent = count + ' × W' + sides + ' · Einzelwerte: ' + values.join(', ');
+    if (isCoin()) {
+      totalEl.innerHTML = 'Ergebnis: <strong>' + coinSummary(values) + '</strong>';
+      metaEl.textContent = count + ' × Münze · ' + values.map(coinName).join(', ');
+    } else {
+      totalEl.innerHTML = 'Summe: <strong>' + sum + '</strong>';
+      metaEl.textContent = count + ' × W' + sides + ' · Einzelwerte: ' + values.join(', ');
+    }
 
     history.unshift({count, sides, values, sum, time: new Date()});
-    history = history.slice(0, 5);
+    history = history.slice(0, 3);
     renderHistory();
   }
 
@@ -353,6 +485,9 @@
     historyEl.innerHTML = history.map((h, i) => {
       const t = h.time.toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
       const label = i === 0 ? 'Gerade eben' : t;
+      if (h.sides === 'coin') {
+        return '<div class="hist"><strong>' + label + ':</strong> ' + h.count + '×Münze → ' + h.values.map(coinName).join(', ') + ' (' + coinSummary(h.values) + ')</div>';
+      }
       return '<div class="hist"><strong>' + label + ':</strong> ' + h.count + '×W' + h.sides + ' → ' + h.values.join(', ') + ' (Summe ' + h.sum + ')</div>';
     }).join('');
   }
@@ -361,13 +496,13 @@
     if (rolling) return;
     rolling = true;
     rollBtn.disabled = true;
-    metaEl.textContent = 'Würfeln…';
+    metaEl.textContent = isCoin() ? 'Werfe Münze…' : 'Würfeln…';
 
     const duration = 700;
     const interval = 90;
     const start = Date.now();
     const timer = setInterval(() => {
-      const temp = Array.from({length: count}, () => rand(sides));
+      const temp = Array.from({length: count}, () => rollOne());
       renderDice(temp, true);
       if (Date.now() - start >= duration) {
         clearInterval(timer);
