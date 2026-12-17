@@ -1,7 +1,7 @@
 {
   "id": "wuerfel",
   "name": "Würfel",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "web-static",
   "entry": "index.html",
   "description": "Würfeln mit 1–5 Würfeln: W6, W8 oder W10.",
