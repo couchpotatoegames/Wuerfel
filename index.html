@@ -208,38 +208,38 @@
   }
 
   function polyFace(value, sidesCount) {
-    // Würfel liegt auf einer Seite; obere Fläche zeigt die Zahl
-    let outer = '', faces = '', edges = '', top = '38%';
+    // Würfel liegt auf einer Seite; obere Fläche zeigt die Zahl. Kein quadratischer Rahmen.
+    let outer = '', faces = '', edges = '', top = '40%';
     if (sidesCount === 8) {
-      // D8: Raute, obere Dreiecksfläche liegt oben
-      outer = '<polygon points="50,4 94,50 50,96 6,50" fill="url(#g8)" stroke="#7f97c8" stroke-width="2.6" stroke-linejoin="round"/>';
+      // D8: auf einer Dreiecksfläche liegend, obere Dreiecksfläche zeigt nach oben
+      outer = '<polygon points="50,8 90,56 50,96 10,56" fill="url(#g8)" stroke="#7f97c8" stroke-width="2.6" stroke-linejoin="round"/>';
       faces = `
-        <polygon points="6,50 50,4 94,50 50,48" fill="rgba(255,255,255,.32)"/>
-        <polygon points="6,50 50,48 50,96" fill="rgba(70,90,150,.10)"/>
-        <polygon points="94,50 50,96 50,48" fill="rgba(40,60,120,.16)"/>
+        <polygon points="50,8 90,56 10,56" fill="rgba(255,255,255,.30)"/>
+        <polygon points="10,56 50,96 50,56" fill="rgba(70,90,150,.10)"/>
+        <polygon points="90,56 50,56 50,96" fill="rgba(40,60,120,.16)"/>
       `;
       edges = `
-        <line x1="6" y1="50" x2="50" y2="48" class="edge"/>
-        <line x1="94" y1="50" x2="50" y2="48" class="edge"/>
-        <line x1="50" y1="48" x2="50" y2="96" class="edge"/>
+        <line x1="10" y1="56" x2="90" y2="56" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>
+        <line x1="50" y1="56" x2="50" y2="96" class="edge"/>
       `;
-      top = '34%';
+      top = '38%';
     } else {
-      // W10: Drachenform, obere Fläche liegt oben
-      outer = '<polygon points="50,4 92,38 74,94 26,94 8,38" fill="url(#g10)" stroke="#c99a72" stroke-width="2.6" stroke-linejoin="round"/>';
+      // W10: auf einer Seitenfläche liegend, obere Drachenfläche zeigt die Zahl
+      outer = '<polygon points="50,6 90,40 72,94 28,94 10,40" fill="url(#g10)" stroke="#c99a72" stroke-width="2.6" stroke-linejoin="round"/>';
       faces = `
-        <polygon points="8,38 50,4 92,38 50,52" fill="rgba(255,255,255,.34)"/>
-        <polygon points="8,38 50,52 26,94" fill="rgba(160,100,55,.10)"/>
-        <polygon points="92,38 74,94 50,52" fill="rgba(120,70,35,.16)"/>
-        <polygon points="26,94 50,52 74,94" fill="rgba(120,70,35,.08)"/>
+        <polygon points="50,6 90,40 50,58 10,40" fill="rgba(255,255,255,.32)"/>
+        <polygon points="10,40 50,58 28,94" fill="rgba(160,100,55,.10)"/>
+        <polygon points="90,40 72,94 50,58" fill="rgba(120,70,35,.16)"/>
+        <polygon points="28,94 72,94 50,58" fill="rgba(120,70,35,.07)"/>
       `;
       edges = `
-        <line x1="8" y1="38" x2="50" y2="52" class="edge"/>
-        <line x1="92" y1="38" x2="50" y2="52" class="edge"/>
-        <line x1="50" y1="52" x2="26" y2="94" class="edge"/>
-        <line x1="50" y1="52" x2="74" y2="94" class="edge"/>
+        <line x1="10" y1="40" x2="50" y2="58" class="edge"/>
+        <line x1="90" y1="40" x2="50" y2="58" class="edge"/>
+        <line x1="50" y1="58" x2="28" y2="94" class="edge"/>
+        <line x1="50" y1="58" x2="72" y2="94" class="edge"/>
+        <line x1="10" y1="40" x2="90" y2="40" stroke="rgba(255,255,255,.50)" stroke-width="1.2"/>
       `;
-      top = '36%';
+      top = '38%';
     }
     const grad = sidesCount == 8
       ? '<defs><linearGradient id="g8" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0%" stop-color="#f7faff"/><stop offset="100%" stop-color="#d7e5fb"/></linearGradient></defs>'
@@ -270,7 +270,7 @@
       if (values && count > 1 && v === min && min !== max) wrap.classList.add('min');
 
       const cube = document.createElement('div');
-      cube.className = 'cube';
+      cube.className = 'cube' + (sides === 6 ? '' : ' poly-die');
       if (v == null) {
         cube.innerHTML = sides === 6 ? pipFace(1) : polyFace('?', sides);
         cube.style.opacity = '0.55';
