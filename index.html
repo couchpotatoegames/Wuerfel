@@ -227,7 +227,7 @@
         <line x1="88" y1="72" x2="12" y2="72" stroke="#8ea3cf" stroke-width="1.6"/>
         <line x1="12" y1="72" x2="50" y2="8" stroke="#8ea3cf" stroke-width="1.6"/>
       `;
-      top = '56%';
+      top = '52%';
     } else if (sidesCount === 12) {
       // W12 (Dodekaeder): von oben gesehen = 6 sichtbare Fünfecke (1 oben + 5 außen)
       outer = '<polygon points="50,4 77,13 94,36 94,64 77,87 50,96 23,87 6,64 6,36 23,13" fill="url(#g12)" stroke="#6f8f69" stroke-width="2.4" stroke-linejoin="round"/>';
@@ -265,7 +265,7 @@
         <line x1="6" y1="64" x2="50" y2="50" stroke="#d3aa84" stroke-width="1.3"/>
         <line x1="50" y1="96" x2="50" y2="50" stroke="#d3aa84" stroke-width="1.3"/>
       `;
-      top = '30%';
+      top = '28%';
     }
     const defs = sidesCount == 8
       ? `<defs>
@@ -281,9 +281,10 @@
           <linearGradient id="g10" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0%" stop-color="#fff8f1"/><stop offset="100%" stop-color="#ecd7c0"/></linearGradient>
           <linearGradient id="g10top" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0%" stop-color="#fffdfa"/><stop offset="100%" stop-color="#f7eadb"/></linearGradient>
         </defs>`;
+    const fontSize = (sidesCount === 10) ? '1.7rem' : '2.2rem';
     return '<div class="poly" aria-label="W' + sidesCount + ' Wert ' + value + '">' +
       '<svg viewBox="0 0 100 100" aria-hidden="true">' + defs + outer + faces + edges + '</svg>' +
-      '<div class="num" style="top:' + top + '">' + value + '</div>' +
+      '<div class="num" style="top:' + top + ';font-size:' + fontSize + '">' + value + '</div>' +
     '</div>';
   }
 
