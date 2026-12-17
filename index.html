@@ -201,11 +201,11 @@
   };
 
   const PALETTE = [
-    {id:'blue',   light:'#eef5ff', mid:'#cfe0ff', dark:'#aecaee', stroke:'#4f74b8', edge:'#6f95d2', num:'#1f4f9a', pip:'#1f3f7a', cubeA:'#f2f7ff', cubeB:'#cfe0ff', cubeBorder:'#9fbae4', cubeShadow:'#aecaee'},
-    {id:'amber',  light:'#fff8ea', mid:'#ffe2a8', dark:'#f2c86a', stroke:'#d28a1f', edge:'#e2a43a', num:'#8a4a00', pip:'#7a3f00', cubeA:'#fff9eb', cubeB:'#ffd98f', cubeBorder:'#e8bc63', cubeShadow:'#e6c36a'},
-    {id:'green',  light:'#f0fbef', mid:'#cfeecb', dark:'#a9d8a3', stroke:'#4f9a57', edge:'#6fba76', num:'#1f6a35', pip:'#1f5a2f', cubeA:'#f2fcf1', cubeB:'#cdeec8', cubeBorder:'#98ca95', cubeShadow:'#a8d3a2'},
-    {id:'rose',   light:'#fff3f6', mid:'#ffcfd9', dark:'#f0aebf', stroke:'#d0657f', edge:'#e0859a', num:'#a03a58', pip:'#8a2f4a', cubeA:'#fff5f7', cubeB:'#ffcdd8', cubeBorder:'#e8aab9', cubeShadow:'#e8b3c0'},
-    {id:'violet', light:'#f7f3ff', mid:'#ddccff', dark:'#c2a8f0', stroke:'#7a5fc0', edge:'#967ad8', num:'#5a35a8', pip:'#4a2a8a', cubeA:'#f8f4ff', cubeB:'#dccbff', cubeBorder:'#bea6ea', cubeShadow:'#c8b2ea'}
+    {id:'blue',   light:'#dcebff', mid:'#aecdff', dark:'#7aa7e8', stroke:'#2f63b8', edge:'#4f86d8', num:'#174a9a', pip:'#143a7a', cubeA:'#e6f1ff', cubeB:'#aecdff', cubeBorder:'#7aa3de', cubeShadow:'#86aee6'},
+    {id:'amber',  light:'#fff1cc', mid:'#ffd36a', dark:'#f0b030', stroke:'#d07a00', edge:'#e89a10', num:'#8a4200', pip:'#6f3300', cubeA:'#fff3d4', cubeB:'#ffcb5a', cubeBorder:'#e6a92a', cubeShadow:'#e8b23a'},
+    {id:'green',  light:'#e6f8e2', mid:'#b8e8a8', dark:'#86cc74', stroke:'#3a9448', edge:'#55b064', num:'#1a6a32', pip:'#155a28', cubeA:'#ebfae7', cubeB:'#b4e6a4', cubeBorder:'#7cc06f', cubeShadow:'#86ca78'},
+    {id:'rose',   light:'#ffe6ec', mid:'#ffb7c8', dark:'#f08aa4', stroke:'#d04f72', edge:'#e06a8a', num:'#a02f54', pip:'#862445', cubeA:'#ffe9ef', cubeB:'#ffb3c6', cubeBorder:'#ea8aa5', cubeShadow:'#ea95ab'},
+    {id:'violet', light:'#f0e8ff', mid:'#ccb0ff', dark:'#a985ea', stroke:'#6a4fbe', edge:'#8768d8', num:'#522da8', pip:'#42228f', cubeA:'#f2ebff', cubeB:'#c9aaff', cubeBorder:'#a88be2', cubeShadow:'#ad90e6'}
   ];
 
   function colorFor(index){ return PALETTE[index % PALETTE.length]; }
@@ -281,7 +281,7 @@
     }
     const defs = `<defs>
       <linearGradient id="g${uid}" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0%" stop-color="${color.light}"/><stop offset="100%" stop-color="${color.dark}"/></linearGradient>
-      <linearGradient id="gt${uid}" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="${color.light}"/></linearGradient>
+      <linearGradient id="gt${uid}" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0%" stop-color="${color.light}"/><stop offset="100%" stop-color="${color.mid}"/></linearGradient>
     </defs>`;
     const fontSize = (sidesCount === 10) ? '1.7rem' : '2.2rem';
     return '<div class="poly" aria-label="W' + sidesCount + ' Wert ' + value + '">' +
