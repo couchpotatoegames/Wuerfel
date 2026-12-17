@@ -229,25 +229,25 @@
       `;
       top = '56%';
     } else if (sidesCount === 12) {
-      // W12 (Dodekaeder): Pentagon-Form, obere Fünfeck-Fläche zeigt die Zahl
-      outer = '<polygon points="50,6 93,36 76,90 24,90 7,36" fill="url(#g12)" stroke="#7a9a74" stroke-width="2.4" stroke-linejoin="round"/>';
+      // W12 (Dodekaeder): von oben gesehen = 6 sichtbare Fünfecke (1 oben + 5 außen)
+      outer = '<polygon points="50,4 77,13 94,36 94,64 77,87 50,96 23,87 6,64 6,36 23,13" fill="url(#g12)" stroke="#6f8f69" stroke-width="2.4" stroke-linejoin="round"/>';
       faces = `
-        <polygon points="50,22 74,40 65,68 35,68 26,40" fill="url(#g12top)"/>
-        <polygon points="50,6 93,36 74,40 50,22" fill="rgba(255,255,255,.14)"/>
-        <polygon points="93,36 76,90 65,68 74,40" fill="rgba(70,120,70,.10)"/>
-        <polygon points="76,90 24,90 35,68 65,68" fill="rgba(40,90,40,.14)"/>
-        <polygon points="24,90 7,36 26,40 35,68" fill="rgba(50,100,50,.08)"/>
-        <polygon points="7,36 50,6 50,22 26,40" fill="rgba(255,255,255,.08)"/>
+        <polygon points="50,28 71,43 64,69 36,69 29,43" fill="url(#g12top)"/>
+        <polygon points="50,4 77,13 94,36 71,43 50,28" fill="rgba(255,255,255,.16)"/>
+        <polygon points="94,36 94,64 77,87 64,69 71,43" fill="rgba(80,130,80,.10)"/>
+        <polygon points="77,87 50,96 23,87 36,69 64,69" fill="rgba(45,95,45,.16)"/>
+        <polygon points="23,87 6,64 6,36 29,43 36,69" fill="rgba(60,110,60,.10)"/>
+        <polygon points="6,36 23,13 50,4 50,28 29,43" fill="rgba(255,255,255,.10)"/>
       `;
       edges = `
-        <line x1="50" y1="6" x2="50" y2="22" stroke="#9ab59a" stroke-width="1.3"/>
-        <line x1="93" y1="36" x2="74" y2="40" stroke="#9ab59a" stroke-width="1.3"/>
-        <line x1="76" y1="90" x2="65" y2="68" stroke="#9ab59a" stroke-width="1.3"/>
-        <line x1="24" y1="90" x2="35" y2="68" stroke="#9ab59a" stroke-width="1.3"/>
-        <line x1="7" y1="36" x2="26" y2="40" stroke="#9ab59a" stroke-width="1.3"/>
-        <polygon points="50,22 74,40 65,68 35,68 26,40" fill="none" stroke="#a8c2a3" stroke-width="1.4"/>
+        <polygon points="50,28 71,43 64,69 36,69 29,43" fill="none" stroke="#8faf8a" stroke-width="1.5"/>
+        <line x1="50" y1="28" x2="50" y2="4" stroke="#9ab59a" stroke-width="1.3"/>
+        <line x1="71" y1="43" x2="94" y2="36" stroke="#9ab59a" stroke-width="1.3"/>
+        <line x1="64" y1="69" x2="77" y2="87" stroke="#9ab59a" stroke-width="1.3"/>
+        <line x1="36" y1="69" x2="23" y2="87" stroke="#9ab59a" stroke-width="1.3"/>
+        <line x1="29" y1="43" x2="6" y2="36" stroke="#9ab59a" stroke-width="1.3"/>
       `;
-      top = '50%';
+      top = '52%';
     } else {
       // W10: pentagonales Trapezoeder, Drachen-Zahlenfläche oben
       outer = '<polygon points="50,4 92,30 82,82 50,96 18,82 8,30" fill="url(#g10)" stroke="#c28f63" stroke-width="2.4" stroke-linejoin="round"/>';
