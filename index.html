@@ -200,97 +200,99 @@
     6: [0, 2, 3, 5, 6, 8]
   };
 
-  function pipFace(value) {
+  const PALETTE = [
+    {id:'blue',   light:'#f4f8ff', mid:'#dde9fb', dark:'#c5d6f2', stroke:'#6f86b8', edge:'#8ea3cf', num:'#2f4f8f', pip:'#243a6a', cubeA:'#f7faff', cubeB:'#dbe8ff', cubeBorder:'#b9c9e6', cubeShadow:'#c8d5ea'},
+    {id:'amber',  light:'#fffaf2', mid:'#f6e7cc', dark:'#ecd7b3', stroke:'#c89a5a', edge:'#d8b07a', num:'#7a4a1a', pip:'#5a3510', cubeA:'#fffaf0', cubeB:'#f3dfbf', cubeBorder:'#e2c79c', cubeShadow:'#dbc79f'},
+    {id:'green',  light:'#f4fbf2', mid:'#deeedc', dark:'#cde2c9', stroke:'#6f9a6a', edge:'#93b890', num:'#2f6a45', pip:'#1f5a39', cubeA:'#f5fcf3', cubeB:'#dcefd8', cubeBorder:'#b9d4b4', cubeShadow:'#c5d8bf'},
+    {id:'rose',   light:'#fff6f7', mid:'#f7e0e4', dark:'#efcfd6', stroke:'#c47f8e', edge:'#d7a0ac', num:'#8a3f57', pip:'#7a2f49', cubeA:'#fff7f8', cubeB:'#f5dde3', cubeBorder:'#e6c2cb', cubeShadow:'#dfc6cc'},
+    {id:'violet', light:'#f8f5ff', mid:'#e9e0f8', dark:'#daceef', stroke:'#8a74b8', edge:'#aa96ce', num:'#5a3f8a', pip:'#4a2f7a', cubeA:'#faf7ff', cubeB:'#e8def8', cubeBorder:'#d2c2e8', cubeShadow:'#d2c8e2'}
+  ];
+
+  function colorFor(index){ return PALETTE[index % PALETTE.length]; }
+
+  function pipFace(value, color) {
     const on = new Set(PIP_MAP[value] || []);
     let html = '<div class="pips" aria-label="W6 Wert ' + value + '">';
     for (let i = 0; i < 9; i++) {
-      html += '<span class="pip' + (on.has(i) ? ' on' : '') + '"></span>';
+      const style = on.has(i) ? ' style="background:radial-gradient(circle at 35% 35%, ' + color.edge + ' 0%, ' + color.pip + ' 70%)"' : '';
+      html += '<span class="pip' + (on.has(i) ? ' on' : '') + '"' + style + '></span>';
     }
     html += '</div>';
     return html;
   }
 
-  function polyFace(value, sidesCount) {
+  function polyFace(value, sidesCount, color) {
     // Klassische Würfel-Optik. Obere Fläche trägt die Zahl.
     let outer = '', faces = '', edges = '', top = '38%';
+    const uid = 'd' + sidesCount + '_' + color.id;
     if (sidesCount === 8) {
       // D8: Oktaeder liegt auf einer Dreiecksfläche -> von oben sechseckig, obere Dreiecksfläche sichtbar
-      outer = '<polygon points="50,8 88,28 88,72 50,92 12,72 12,28" fill="url(#g8)" stroke="#6f86b8" stroke-width="2.4" stroke-linejoin="round"/>';
+      outer = '<polygon points="50,8 88,28 88,72 50,92 12,72 12,28" fill="url(#g' + uid + ')" stroke="' + color.stroke + '" stroke-width="2.4" stroke-linejoin="round"/>';
       faces = `
-        <polygon points="50,8 88,72 12,72" fill="url(#g8top)"/>
+        <polygon points="50,8 88,72 12,72" fill="url(#gt' + uid + ')"/>
         <polygon points="50,8 88,28 88,72" fill="rgba(255,255,255,.10)"/>
-        <polygon points="88,72 50,92 12,72" fill="rgba(45,65,120,.18)"/>
-        <polygon points="12,72 12,28 50,8" fill="rgba(90,115,170,.08)"/>
+        <polygon points="88,72 50,92 12,72" fill="rgba(0,0,0,.10)"/>
+        <polygon points="12,72 12,28 50,8" fill="rgba(255,255,255,.06)"/>
       `;
       edges = `
-        <line x1="50" y1="8" x2="88" y2="72" stroke="#8ea3cf" stroke-width="1.6"/>
-        <line x1="88" y1="72" x2="12" y2="72" stroke="#8ea3cf" stroke-width="1.6"/>
-        <line x1="12" y1="72" x2="50" y2="8" stroke="#8ea3cf" stroke-width="1.6"/>
+        <line x1="50" y1="8" x2="88" y2="72" stroke="${color.edge}" stroke-width="1.6"/>
+        <line x1="88" y1="72" x2="12" y2="72" stroke="${color.edge}" stroke-width="1.6"/>
+        <line x1="12" y1="72" x2="50" y2="8" stroke="${color.edge}" stroke-width="1.6"/>
       `;
       top = '48%';
     } else if (sidesCount === 12) {
       // W12 (Dodekaeder): von oben gesehen = 6 sichtbare Fünfecke (1 oben + 5 außen)
-      outer = '<polygon points="50,4 77,13 94,36 94,64 77,87 50,96 23,87 6,64 6,36 23,13" fill="url(#g12)" stroke="#6f8f69" stroke-width="2.4" stroke-linejoin="round"/>';
+      outer = '<polygon points="50,4 77,13 94,36 94,64 77,87 50,96 23,87 6,64 6,36 23,13" fill="url(#g' + uid + ')" stroke="' + color.stroke + '" stroke-width="2.4" stroke-linejoin="round"/>';
       faces = `
-        <polygon points="50,28 71,43 64,69 36,69 29,43" fill="url(#g12top)"/>
+        <polygon points="50,28 71,43 64,69 36,69 29,43" fill="url(#gt' + uid + ')"/>
         <polygon points="50,4 77,13 94,36 71,43 50,28" fill="rgba(255,255,255,.16)"/>
-        <polygon points="94,36 94,64 77,87 64,69 71,43" fill="rgba(80,130,80,.10)"/>
-        <polygon points="77,87 50,96 23,87 36,69 64,69" fill="rgba(45,95,45,.16)"/>
-        <polygon points="23,87 6,64 6,36 29,43 36,69" fill="rgba(60,110,60,.10)"/>
+        <polygon points="94,36 94,64 77,87 64,69 71,43" fill="rgba(0,0,0,.07)"/>
+        <polygon points="77,87 50,96 23,87 36,69 64,69" fill="rgba(0,0,0,.13)"/>
+        <polygon points="23,87 6,64 6,36 29,43 36,69" fill="rgba(0,0,0,.08)"/>
         <polygon points="6,36 23,13 50,4 50,28 29,43" fill="rgba(255,255,255,.10)"/>
       `;
       edges = `
-        <polygon points="50,28 71,43 64,69 36,69 29,43" fill="none" stroke="#8faf8a" stroke-width="1.5"/>
-        <line x1="50" y1="28" x2="50" y2="4" stroke="#9ab59a" stroke-width="1.3"/>
-        <line x1="71" y1="43" x2="94" y2="36" stroke="#9ab59a" stroke-width="1.3"/>
-        <line x1="64" y1="69" x2="77" y2="87" stroke="#9ab59a" stroke-width="1.3"/>
-        <line x1="36" y1="69" x2="23" y2="87" stroke="#9ab59a" stroke-width="1.3"/>
-        <line x1="29" y1="43" x2="6" y2="36" stroke="#9ab59a" stroke-width="1.3"/>
+        <polygon points="50,28 71,43 64,69 36,69 29,43" fill="none" stroke="${color.edge}" stroke-width="1.5"/>
+        <line x1="50" y1="28" x2="50" y2="4" stroke="${color.edge}" stroke-width="1.3"/>
+        <line x1="71" y1="43" x2="94" y2="36" stroke="${color.edge}" stroke-width="1.3"/>
+        <line x1="64" y1="69" x2="77" y2="87" stroke="${color.edge}" stroke-width="1.3"/>
+        <line x1="36" y1="69" x2="23" y2="87" stroke="${color.edge}" stroke-width="1.3"/>
+        <line x1="29" y1="43" x2="6" y2="36" stroke="${color.edge}" stroke-width="1.3"/>
       `;
       top = '52%';
     } else {
       // W10: pentagonales Trapezoeder von oben, 5 sichtbare Drachenflächen (4 Kanten)
-      outer = '<polygon points="50,4 77,13 94,36 94,64 77,87 50,96 23,87 6,64 6,36 23,13" fill="url(#g10)" stroke="#c28f63" stroke-width="2.4" stroke-linejoin="round"/>';
+      outer = '<polygon points="50,4 77,13 94,36 94,64 77,87 50,96 23,87 6,64 6,36 23,13" fill="url(#g' + uid + ')" stroke="' + color.stroke + '" stroke-width="2.4" stroke-linejoin="round"/>';
       faces = `
-        <polygon points="23,13 50,4 77,13 50,50" fill="url(#g10top)"/>
+        <polygon points="23,13 50,4 77,13 50,50" fill="url(#gt' + uid + ')"/>
         <polygon points="77,13 94,36 94,64 50,50" fill="rgba(255,255,255,.14)"/>
-        <polygon points="94,64 77,87 50,96 50,50" fill="rgba(175,115,65,.13)"/>
-        <polygon points="50,96 23,87 6,64 50,50" fill="rgba(130,75,35,.14)"/>
+        <polygon points="94,64 77,87 50,96 50,50" fill="rgba(0,0,0,.10)"/>
+        <polygon points="50,96 23,87 6,64 50,50" fill="rgba(0,0,0,.13)"/>
         <polygon points="6,64 6,36 23,13 50,50" fill="rgba(255,255,255,.08)"/>
       `;
       edges = `
-        <line x1="23" y1="13" x2="50" y2="50" stroke="#d3aa84" stroke-width="1.4"/>
-        <line x1="77" y1="13" x2="50" y2="50" stroke="#d3aa84" stroke-width="1.4"/>
-        <line x1="94" y1="64" x2="50" y2="50" stroke="#d3aa84" stroke-width="1.3"/>
-        <line x1="6" y1="64" x2="50" y2="50" stroke="#d3aa84" stroke-width="1.3"/>
-        <line x1="50" y1="96" x2="50" y2="50" stroke="#d3aa84" stroke-width="1.3"/>
+        <line x1="23" y1="13" x2="50" y2="50" stroke="${color.edge}" stroke-width="1.4"/>
+        <line x1="77" y1="13" x2="50" y2="50" stroke="${color.edge}" stroke-width="1.4"/>
+        <line x1="94" y1="64" x2="50" y2="50" stroke="${color.edge}" stroke-width="1.3"/>
+        <line x1="6" y1="64" x2="50" y2="50" stroke="${color.edge}" stroke-width="1.3"/>
+        <line x1="50" y1="96" x2="50" y2="50" stroke="${color.edge}" stroke-width="1.3"/>
       `;
       top = '24%';
     }
-    const defs = sidesCount == 8
-      ? `<defs>
-          <linearGradient id="g8" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0%" stop-color="#eef4ff"/><stop offset="100%" stop-color="#cfdcf5"/></linearGradient>
-          <linearGradient id="g8top" x1="0" y1="0" x2="0.15" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#e3ecff"/></linearGradient>
-        </defs>`
-      : sidesCount == 12
-      ? `<defs>
-          <linearGradient id="g12" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0%" stop-color="#f4fbf2"/><stop offset="100%" stop-color="#dcebd8"/></linearGradient>
-          <linearGradient id="g12top" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#eaf5e7"/></linearGradient>
-        </defs>`
-      : `<defs>
-          <linearGradient id="g10" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0%" stop-color="#fff8f1"/><stop offset="100%" stop-color="#ecd7c0"/></linearGradient>
-          <linearGradient id="g10top" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0%" stop-color="#fffdfa"/><stop offset="100%" stop-color="#f7eadb"/></linearGradient>
-        </defs>`;
+    const defs = `<defs>
+      <linearGradient id="g${uid}" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0%" stop-color="${color.light}"/><stop offset="100%" stop-color="${color.dark}"/></linearGradient>
+      <linearGradient id="gt${uid}" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="${color.mid}"/></linearGradient>
+    </defs>`;
     const fontSize = (sidesCount === 10) ? '1.7rem' : '2.2rem';
     return '<div class="poly" aria-label="W' + sidesCount + ' Wert ' + value + '">' +
       '<svg viewBox="0 0 100 100" aria-hidden="true">' + defs + outer + faces + edges + '</svg>' +
-      '<div class="num" style="top:' + top + ';font-size:' + fontSize + '">' + value + '</div>' +
+      '<div class="num" style="top:' + top + ';font-size:' + fontSize + ';color:' + color.num + '">' + value + '</div>' +
     '</div>';
   }
 
-  function faceHTML(value, sidesCount) {
-    if (sidesCount === 6 && value >= 1 && value <= 6) return pipFace(value);
-    return polyFace(value, sidesCount);
+  function faceHTML(value, sidesCount, color) {
+    if (sidesCount === 6 && value >= 1 && value <= 6) return pipFace(value, color);
+    return polyFace(value, sidesCount, color);
   }
 
   function renderDice(values, rollingNow) {
@@ -302,6 +304,7 @@
 
     for (let i = 0; i < count; i++) {
       const v = vals[i];
+      const color = colorFor(i);
       const wrap = document.createElement('div');
       wrap.className = 'die-wrap' + (rollingNow ? ' rolling' : '');
       if (values && count > 1 && v === max) wrap.classList.add('max');
@@ -309,11 +312,16 @@
 
       const cube = document.createElement('div');
       cube.className = 'cube' + (sides === 6 ? '' : ' poly-die');
+      if (sides === 6) {
+        cube.style.background = 'radial-gradient(circle at 28% 25%, ' + color.cubeA + ' 0%, ' + color.mid + ' 45%, ' + color.cubeB + ' 100%)';
+        cube.style.borderColor = color.cubeBorder;
+        cube.style.boxShadow = '0 8px 0 ' + color.cubeShadow + ', 0 14px 18px rgba(40,30,20,.14), inset 0 2px 3px rgba(255,255,255,.9)';
+      }
       if (v == null) {
-        cube.innerHTML = sides === 6 ? pipFace(1) : polyFace('?', sides);
+        cube.innerHTML = sides === 6 ? pipFace(1, color) : polyFace('?', sides, color);
         cube.style.opacity = '0.55';
       } else {
-        cube.innerHTML = faceHTML(v, sides);
+        cube.innerHTML = faceHTML(v, sides, color);
       }
 
       const kind = document.createElement('div');
