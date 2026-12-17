@@ -57,14 +57,16 @@
       content:"";position:absolute;inset:7px;border-radius:12px;
       border:1px solid rgba(255,255,255,.7);pointer-events:none;
     }
-    .die-wrap.max .cube{box-shadow:0 8px 0 #cfe0d2,0 14px 18px rgba(40,30,20,.14),inset 0 2px 3px rgba(255,255,255,.9);border-color:#b9d3bf}
-    .die-wrap.min .cube{box-shadow:0 8px 0 #ecd8c8,0 14px 18px rgba(40,30,20,.14),inset 0 2px 3px rgba(255,255,255,.9);border-color:#e3c9b6}
+    .die-wrap.max .cube:not(.poly-die){box-shadow:0 8px 0 #cfe0d2,0 14px 18px rgba(40,30,20,.14),inset 0 2px 3px rgba(255,255,255,.9);border-color:#b9d3bf}
+    .die-wrap.min .cube:not(.poly-die){box-shadow:0 8px 0 #ecd8c8,0 14px 18px rgba(40,30,20,.14),inset 0 2px 3px rgba(255,255,255,.9);border-color:#e3c9b6}
 
     /* Polyeder-Würfel: Form selbst ist der Würfel */
     .cube.poly-die{
-      width:104px;height:104px;border:0;border-radius:0;background:none;box-shadow:none;
+      width:104px;height:104px;border:0 !important;border-radius:0;background:none !important;box-shadow:none !important;
+      filter:none;
     }
     .cube.poly-die::before{display:none}
+    .die-wrap.max .cube.poly-die,.die-wrap.min .cube.poly-die{box-shadow:none !important;border:0 !important;background:none !important;}
 
     /* W6 pips */
     .pips{width:68px;height:68px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:6px;padding:4px}
@@ -209,37 +211,39 @@
 
   function polyFace(value, sidesCount) {
     // Würfel liegt auf einer Seite; obere Fläche zeigt die Zahl. Kein quadratischer Rahmen.
-    let outer = '', faces = '', edges = '', top = '40%';
+    let outer = '', faces = '', edges = '', top = '44%';
     if (sidesCount === 8) {
-      // D8: auf einer Dreiecksfläche liegend, obere Dreiecksfläche zeigt nach oben
-      outer = '<polygon points="50,8 90,56 50,96 10,56" fill="url(#g8)" stroke="#7f97c8" stroke-width="2.6" stroke-linejoin="round"/>';
+      // D8: liegt auf einer Dreiecksseite, obere Dreiecksfläche zeigt nach oben
+      outer = '<polygon points="50,8 90,68 74,94 26,94 10,68" fill="url(#g8)" stroke="#7f97c8" stroke-width="2.6" stroke-linejoin="round"/>';
       faces = `
-        <polygon points="50,8 90,56 10,56" fill="rgba(255,255,255,.30)"/>
-        <polygon points="10,56 50,96 50,56" fill="rgba(70,90,150,.10)"/>
-        <polygon points="90,56 50,56 50,96" fill="rgba(40,60,120,.16)"/>
+        <polygon points="50,8 90,68 10,68" fill="rgba(255,255,255,.32)"/>
+        <polygon points="10,68 26,94 50,68" fill="rgba(70,90,150,.10)"/>
+        <polygon points="90,68 50,68 74,94" fill="rgba(40,60,120,.16)"/>
+        <polygon points="26,94 74,94 50,68" fill="rgba(50,70,130,.08)"/>
       `;
       edges = `
-        <line x1="10" y1="56" x2="90" y2="56" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>
-        <line x1="50" y1="56" x2="50" y2="96" class="edge"/>
+        <line x1="10" y1="68" x2="90" y2="68" stroke="rgba(255,255,255,.55)" stroke-width="1.2"/>
+        <line x1="50" y1="68" x2="26" y2="94" class="edge"/>
+        <line x1="50" y1="68" x2="74" y2="94" class="edge"/>
       `;
-      top = '38%';
+      top = '44%';
     } else {
-      // W10: auf einer Seitenfläche liegend, obere Drachenfläche zeigt die Zahl
-      outer = '<polygon points="50,6 90,40 72,94 28,94 10,40" fill="url(#g10)" stroke="#c99a72" stroke-width="2.6" stroke-linejoin="round"/>';
+      // W10: liegt auf einer Seite, obere Drachenfläche zeigt die Zahl
+      outer = '<polygon points="50,6 86,40 76,92 24,92 14,40" fill="url(#g10)" stroke="#c99a72" stroke-width="2.6" stroke-linejoin="round"/>';
       faces = `
-        <polygon points="50,6 90,40 50,58 10,40" fill="rgba(255,255,255,.32)"/>
-        <polygon points="10,40 50,58 28,94" fill="rgba(160,100,55,.10)"/>
-        <polygon points="90,40 72,94 50,58" fill="rgba(120,70,35,.16)"/>
-        <polygon points="28,94 72,94 50,58" fill="rgba(120,70,35,.07)"/>
+        <polygon points="50,6 86,40 50,72 14,40" fill="rgba(255,255,255,.32)"/>
+        <polygon points="14,40 50,72 24,92" fill="rgba(160,100,55,.10)"/>
+        <polygon points="86,40 76,92 50,72" fill="rgba(120,70,35,.16)"/>
+        <polygon points="24,92 76,92 50,72" fill="rgba(120,70,35,.07)"/>
       `;
       edges = `
-        <line x1="10" y1="40" x2="50" y2="58" class="edge"/>
-        <line x1="90" y1="40" x2="50" y2="58" class="edge"/>
-        <line x1="50" y1="58" x2="28" y2="94" class="edge"/>
-        <line x1="50" y1="58" x2="72" y2="94" class="edge"/>
-        <line x1="10" y1="40" x2="90" y2="40" stroke="rgba(255,255,255,.50)" stroke-width="1.2"/>
+        <line x1="14" y1="40" x2="50" y2="72" class="edge"/>
+        <line x1="86" y1="40" x2="50" y2="72" class="edge"/>
+        <line x1="50" y1="72" x2="24" y2="92" class="edge"/>
+        <line x1="50" y1="72" x2="76" y2="92" class="edge"/>
+        <line x1="14" y1="40" x2="86" y2="40" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/>
       `;
-      top = '38%';
+      top = '42%';
     }
     const grad = sidesCount == 8
       ? '<defs><linearGradient id="g8" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0%" stop-color="#f7faff"/><stop offset="100%" stop-color="#d7e5fb"/></linearGradient></defs>'
