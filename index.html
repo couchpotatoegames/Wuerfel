@@ -8,6 +8,7 @@
     :root{
       --bg:#f6f7fb; --card:#ffffff; --ink:#2b2b2b; --muted:#6b6f7a; --line:#e3e6ef;
       --accent:#5b7cfa; --accent2:#ff8a3d; --good:#1f9d55;
+      --die:#fffdf8; --die-edge:#d9d2c6; --pip:#2f2a25;
     }
     *{box-sizing:border-box}
     body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);
@@ -29,17 +30,64 @@
     .roll{width:100%;margin-top:16px;min-height:56px;border:0;border-radius:16px;background:linear-gradient(180deg,#6a88ff,#5676f2);color:#fff;font:inherit;font-size:1.15rem;font-weight:800;cursor:pointer;box-shadow:0 10px 22px rgba(91,124,250,.25)}
     .roll:hover{filter:brightness(.98)}
     .roll:active{transform:translateY(1px)}
+    .roll:disabled{opacity:.75;cursor:wait}
     .result-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
     .result-head h2{margin:0;font-size:1.1rem}
     .total{font-size:.95rem;color:var(--muted)}
     .total strong{color:var(--ink);font-size:1.1rem}
-    .dice{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:12px}
-    .die{background:linear-gradient(180deg,#fff,#f7f8fc);border:2px solid #e4e8f2;border-radius:18px;min-height:110px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-    .die .kind{font-size:.78rem;font-weight:700;color:#7a8193;letter-spacing:.03em}
-    .die .val{font-size:2.4rem;font-weight:900;line-height:1;color:#2f3f7a}
-    .die.max .val{color:#1a7f52}
-    .die.min .val{color:#c05a2b}
-    .die.rolling .val{opacity:.35;transform:scale(.9)}
+
+    .dice{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:16px;align-items:start}
+    .die-wrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+    .die-kind{font-size:.78rem;font-weight:700;color:#7a8193;letter-spacing:.03em}
+
+    .cube{
+      width:96px;height:96px;border-radius:18px;position:relative;
+      background:
+        radial-gradient(circle at 28% 25%, #ffffff 0%, #fffaf0 35%, #f0e8d8 100%);
+      border:2px solid #d8cfbf;
+      box-shadow:
+        0 8px 0 #d6cabb,
+        0 14px 18px rgba(40,30,20,.16),
+        inset 0 2px 3px rgba(255,255,255,.9);
+      display:flex;align-items:center;justify-content:center;
+      transform-origin:50% 60%;
+      transition:transform .15s;
+    }
+    .cube::before{
+      content:"";position:absolute;inset:7px;border-radius:12px;
+      border:1px solid rgba(255,255,255,.7);pointer-events:none;
+    }
+    .die-wrap.max .cube{box-shadow:0 8px 0 #cfe0d2,0 14px 18px rgba(40,30,20,.14),inset 0 2px 3px rgba(255,255,255,.9);border-color:#b9d3bf}
+    .die-wrap.min .cube{box-shadow:0 8px 0 #ecd8c8,0 14px 18px rgba(40,30,20,.14),inset 0 2px 3px rgba(255,255,255,.9);border-color:#e3c9b6}
+
+    /* W6 pips */
+    .pips{width:68px;height:68px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:6px;padding:4px}
+    .pip{width:14px;height:14px;border-radius:50%;background:transparent;justify-self:center;align-self:center}
+    .pip.on{background:radial-gradient(circle at 35% 35%, #4a4540 0%, #1f1c19 70%);box-shadow:inset 0 1px 2px rgba(255,255,255,.25)}
+
+    /* W8/W10 number die */
+    .poly{
+      width:78px;height:78px;display:flex;align-items:center;justify-content:center;position:relative;
+    }
+    .poly svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.08))}
+    .poly .num{position:relative;z-index:1;font-size:2rem;font-weight:900;color:#34406f;line-height:1}
+    .die-wrap.max .poly .num{color:#1f7a55}
+    .die-wrap.min .poly .num{color:#c05a2b}
+
+    /* roll animation */
+    .rolling .cube{animation:tumble .55s ease-in-out}
+    @keyframes tumble{
+      0%{transform:translateY(0) rotate(0deg) scale(1)}
+      15%{transform:translateY(-18px) rotate(-18deg) scale(.96)}
+      35%{transform:translateY(2px) rotate(14deg) scale(1.02)}
+      55%{transform:translateY(-10px) rotate(-10deg) scale(.98)}
+      75%{transform:translateY(1px) rotate(6deg) scale(1.01)}
+      100%{transform:translateY(0) rotate(0deg) scale(1)}
+    }
+    @media (prefers-reduced-motion: reduce){
+      .rolling .cube{animation:none}
+    }
+
     .meta{margin-top:12px;color:var(--muted);font-size:.9rem;min-height:1.2em}
     .history{margin-top:8px;display:flex;flex-direction:column;gap:8px}
     .hist{padding:10px 12px;border-radius:12px;background:#f8f9fc;border:1px solid #eceff5;font-size:.9rem;color:#555}
@@ -85,10 +133,7 @@
         <h2 id="resultTitle">Ergebnis</h2>
         <div class="total" id="total">Summe: <strong>–</strong></div>
       </div>
-      <div class="dice" id="dice" aria-live="polite">
-        <div class="die"><div class="kind">W6</div><div class="val">–</div></div>
-        <div class="die"><div class="kind">W6</div><div class="val">–</div></div>
-      </div>
+      <div class="dice" id="dice" aria-live="polite"></div>
       <div class="meta" id="meta">Bereit.</div>
       <div class="history" id="history" aria-label="Letzte Würfe"></div>
     </section>
@@ -109,6 +154,7 @@
   let count = 2;
   let sides = 6;
   let history = [];
+  let rolling = false;
 
   function setupGroup(container, attr, onPick) {
     container.addEventListener('click', (e) => {
@@ -120,11 +166,10 @@
     });
   }
 
-  setupGroup(countChoices, 'data-count', (v) => { count = v; renderEmpty(); });
-  setupGroup(typeChoices, 'data-sides', (v) => { sides = v; renderEmpty(); });
+  setupGroup(countChoices, 'data-count', (v) => { count = v; renderDice(null); });
+  setupGroup(typeChoices, 'data-sides', (v) => { sides = v; renderDice(null); });
 
   function rand(max) {
-    // crypto wenn verfügbar, sonst Math.random
     if (window.crypto && crypto.getRandomValues) {
       const buf = new Uint32Array(1);
       const limit = Math.floor(0x100000000 / max) * max;
@@ -135,34 +180,84 @@
     return Math.floor(Math.random() * max) + 1;
   }
 
-  function renderEmpty() {
-    diceEl.innerHTML = '';
-    for (let i = 0; i < count; i++) {
-      const d = document.createElement('div');
-      d.className = 'die';
-      d.innerHTML = '<div class="kind">W' + sides + '</div><div class="val">–</div>';
-      diceEl.appendChild(d);
+  // 3x3 pip positions (0-based indexes): 0 1 2 / 3 4 5 / 6 7 8
+  const PIP_MAP = {
+    1: [4],
+    2: [0, 8],
+    3: [0, 4, 8],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8]
+  };
+
+  function pipFace(value) {
+    const on = new Set(PIP_MAP[value] || []);
+    let html = '<div class="pips" aria-label="W6 Wert ' + value + '">';
+    for (let i = 0; i < 9; i++) {
+      html += '<span class="pip' + (on.has(i) ? ' on' : '') + '"></span>';
     }
-    totalEl.innerHTML = 'Summe: <strong>–</strong>';
+    html += '</div>';
+    return html;
   }
 
-  function roll() {
+  function polyFace(value, sidesCount) {
+    // simple polygon shapes per type
+    const color = sidesCount === 8 ? '#eef4ff' : '#fff3ea';
+    const stroke = sidesCount === 8 ? '#b9c9ea' : '#e8c9ad';
+    const shape = sidesCount === 8
+      ? '<polygon points="39,3 72,20 72,58 39,75 6,58 6,20" fill="' + color + '" stroke="' + stroke + '" stroke-width="2.5"/>'
+      : '<polygon points="39,2 66,12 76,39 66,66 39,76 12,66 2,39 12,12" fill="' + color + '" stroke="' + stroke + '" stroke-width="2.5"/>';
+    return '<div class="poly" aria-label="W' + sidesCount + ' Wert ' + value + '">' +
+      '<svg viewBox="0 0 78 78" aria-hidden="true">' + shape + '</svg>' +
+      '<div class="num">' + value + '</div>' +
+    '</div>';
+  }
+
+  function faceHTML(value, sidesCount) {
+    if (sidesCount === 6 && value >= 1 && value <= 6) return pipFace(value);
+    return polyFace(value, sidesCount);
+  }
+
+  function renderDice(values, rollingNow) {
+    diceEl.innerHTML = '';
+    const vals = values || Array.from({length: count}, () => null);
+    const real = values ? values.filter(v => typeof v === 'number') : [];
+    const min = real.length ? Math.min(...real) : null;
+    const max = real.length ? Math.max(...real) : null;
+
+    for (let i = 0; i < count; i++) {
+      const v = vals[i];
+      const wrap = document.createElement('div');
+      wrap.className = 'die-wrap' + (rollingNow ? ' rolling' : '');
+      if (values && count > 1 && v === max) wrap.classList.add('max');
+      if (values && count > 1 && v === min && min !== max) wrap.classList.add('min');
+
+      const cube = document.createElement('div');
+      cube.className = 'cube';
+      if (v == null) {
+        cube.innerHTML = sides === 6 ? pipFace(1) : polyFace('?', sides);
+        cube.style.opacity = '0.55';
+      } else {
+        cube.innerHTML = faceHTML(v, sides);
+      }
+
+      const kind = document.createElement('div');
+      kind.className = 'die-kind';
+      kind.textContent = 'W' + sides;
+      wrap.appendChild(cube);
+      wrap.appendChild(kind);
+      diceEl.appendChild(wrap);
+    }
+
+    if (!values) totalEl.innerHTML = 'Summe: <strong>–</strong>';
+  }
+
+  function rollFinal() {
     const values = [];
     for (let i = 0; i < count; i++) values.push(rand(sides));
-    const min = Math.min(...values);
-    const max = Math.max(...values);
     const sum = values.reduce((a,b) => a + b, 0);
 
-    diceEl.innerHTML = '';
-    values.forEach((v) => {
-      const d = document.createElement('div');
-      d.className = 'die';
-      if (count > 1 && v === max) d.classList.add('max');
-      if (count > 1 && v === min && min !== max) d.classList.add('min');
-      d.innerHTML = '<div class="kind">W' + sides + '</div><div class="val">' + v + '</div>';
-      diceEl.appendChild(d);
-    });
-
+    renderDice(values, false);
     totalEl.innerHTML = 'Summe: <strong>' + sum + '</strong>';
     metaEl.textContent = count + ' × W' + sides + ' · Einzelwerte: ' + values.join(', ');
 
@@ -181,18 +276,28 @@
   }
 
   rollBtn.addEventListener('click', () => {
-    // kleines Roll-Feedback
-    const dice = diceEl.querySelectorAll('.die');
-    dice.forEach(d => d.classList.add('rolling'));
+    if (rolling) return;
+    rolling = true;
     rollBtn.disabled = true;
-    setTimeout(() => {
-      roll();
-      rollBtn.disabled = false;
-      rollBtn.focus({preventScroll:true});
-    }, 180);
+    metaEl.textContent = 'Würfeln…';
+
+    const duration = 700;
+    const interval = 90;
+    const start = Date.now();
+    const timer = setInterval(() => {
+      const temp = Array.from({length: count}, () => rand(sides));
+      renderDice(temp, true);
+      if (Date.now() - start >= duration) {
+        clearInterval(timer);
+        rollFinal();
+        rolling = false;
+        rollBtn.disabled = false;
+        rollBtn.focus({preventScroll:true});
+      }
+    }, interval);
   });
 
-  renderEmpty();
+  renderDice(null, false);
 })();
 </script>
 </body>
