@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Würfel</title>
+  <style>
+    :root{
+      --bg:#f6f7fb; --card:#ffffff; --ink:#2b2b2b; --muted:#6b6f7a; --line:#e3e6ef;
+      --accent:#5b7cfa; --accent2:#ff8a3d; --good:#1f9d55;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);
+      background:radial-gradient(1000px 500px at 10% -10%, #eef1ff 0%, transparent 60%),
+                 radial-gradient(800px 500px at 100% 0%, #fff1e8 0%, transparent 60%), var(--bg);}
+    .wrap{max-width:760px;margin:0 auto;padding:18px 16px 28px}
+    .hero{text-align:center;padding:10px 0 8px}
+    .logo{font-size:3rem;line-height:1;margin-bottom:6px}
+    h1{margin:0;font-size:2rem}
+    .sub{margin:6px 0 0;color:var(--muted)}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 8px 24px rgba(30,40,80,.05);margin-top:14px}
+    .label{display:block;font-weight:700;margin:0 0 8px;font-size:.95rem}
+    .choices{display:flex;gap:10px;flex-wrap:wrap}
+    .choice{min-width:56px;min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid #dbe1f0;background:#fff;color:#3a4155;font:inherit;font-weight:800;cursor:pointer}
+    .choice[aria-pressed="true"]{background:#eef2ff;border-color:var(--accent);color:#2f55d4;box-shadow:0 4px 12px rgba(91,124,250,.16)}
+    .choice:focus-visible,.roll:focus-visible{outline:3px solid #c9d6ff;outline-offset:2px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    @media (max-width:640px){.row{grid-template-columns:1fr}}
+    .roll{width:100%;margin-top:16px;min-height:56px;border:0;border-radius:16px;background:linear-gradient(180deg,#6a88ff,#5676f2);color:#fff;font:inherit;font-size:1.15rem;font-weight:800;cursor:pointer;box-shadow:0 10px 22px rgba(91,124,250,.25)}
+    .roll:hover{filter:brightness(.98)}
+    .roll:active{transform:translateY(1px)}
+    .result-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+    .result-head h2{margin:0;font-size:1.1rem}
+    .total{font-size:.95rem;color:var(--muted)}
+    .total strong{color:var(--ink);font-size:1.1rem}
+    .dice{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:12px}
+    .die{background:linear-gradient(180deg,#fff,#f7f8fc);border:2px solid #e4e8f2;border-radius:18px;min-height:110px;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+    .die .kind{font-size:.78rem;font-weight:700;color:#7a8193;letter-spacing:.03em}
+    .die .val{font-size:2.4rem;font-weight:900;line-height:1;color:#2f3f7a}
+    .die.max .val{color:#1a7f52}
+    .die.min .val{color:#c05a2b}
+    .die.rolling .val{opacity:.35;transform:scale(.9)}
+    .meta{margin-top:12px;color:var(--muted);font-size:.9rem;min-height:1.2em}
+    .history{margin-top:8px;display:flex;flex-direction:column;gap:8px}
+    .hist{padding:10px 12px;border-radius:12px;background:#f8f9fc;border:1px solid #eceff5;font-size:.9rem;color:#555}
+    .hist strong{color:#333}
+    .footer{margin-top:14px;text-align:center;color:#8a8f99;font-size:.82rem}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="logo" aria-hidden="true">🎲</div>
+      <h1>Würfel</h1>
+      <p class="sub">Wähle Anzahl und Art – dann würfeln.</p>
+    </header>
+
+    <section class="card" aria-labelledby="settingsTitle">
+      <h2 id="settingsTitle" style="margin:0 0 14px;font-size:1.1rem">Einstellungen</h2>
+      <div class="row">
+        <div>
+          <span class="label" id="countLabel">Anzahl der Würfel</span>
+          <div class="choices" role="group" aria-labelledby="countLabel" id="countChoices">
+            <button type="button" class="choice" data-count="1" aria-pressed="false">1</button>
+            <button type="button" class="choice" data-count="2" aria-pressed="true">2</button>
+            <button type="button" class="choice" data-count="3" aria-pressed="false">3</button>
+            <button type="button" class="choice" data-count="4" aria-pressed="false">4</button>
+            <button type="button" class="choice" data-count="5" aria-pressed="false">5</button>
+          </div>
+        </div>
+        <div>
+          <span class="label" id="typeLabel">Würfelart</span>
+          <div class="choices" role="group" aria-labelledby="typeLabel" id="typeChoices">
+            <button type="button" class="choice" data-sides="6" aria-pressed="true">W6</button>
+            <button type="button" class="choice" data-sides="8" aria-pressed="false">W8</button>
+            <button type="button" class="choice" data-sides="10" aria-pressed="false">W10</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="roll" id="rollBtn">Würfeln</button>
+    </section>
+
+    <section class="card" aria-labelledby="resultTitle">
+      <div class="result-head">
+        <h2 id="resultTitle">Ergebnis</h2>
+        <div class="total" id="total">Summe: <strong>–</strong></div>
+      </div>
+      <div class="dice" id="dice" aria-live="polite">
+        <div class="die"><div class="kind">W6</div><div class="val">–</div></div>
+        <div class="die"><div class="kind">W6</div><div class="val">–</div></div>
+      </div>
+      <div class="meta" id="meta">Bereit.</div>
+      <div class="history" id="history" aria-label="Letzte Würfe"></div>
+    </section>
+
+    <div class="footer">CouchPotatoGameMachine · Würfel</div>
+  </div>
+
+<script>
+(() => {
+  const countChoices = document.getElementById('countChoices');
+  const typeChoices = document.getElementById('typeChoices');
+  const rollBtn = document.getElementById('rollBtn');
+  const diceEl = document.getElementById('dice');
+  const totalEl = document.getElementById('total');
+  const metaEl = document.getElementById('meta');
+  const historyEl = document.getElementById('history');
+
+  let count = 2;
+  let sides = 6;
+  let history = [];
+
+  function setupGroup(container, attr, onPick) {
+    container.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[' + attr + ']');
+      if (!btn) return;
+      container.querySelectorAll('button[' + attr + ']').forEach(b => b.setAttribute('aria-pressed', 'false'));
+      btn.setAttribute('aria-pressed', 'true');
+      onPick(Number(btn.getAttribute(attr)));
+    });
+  }
+
+  setupGroup(countChoices, 'data-count', (v) => { count = v; renderEmpty(); });
+  setupGroup(typeChoices, 'data-sides', (v) => { sides = v; renderEmpty(); });
+
+  function rand(max) {
+    // crypto wenn verfügbar, sonst Math.random
+    if (window.crypto && crypto.getRandomValues) {
+      const buf = new Uint32Array(1);
+      const limit = Math.floor(0x100000000 / max) * max;
+      let x;
+      do { crypto.getRandomValues(buf); x = buf[0]; } while (x >= limit);
+      return (x % max) + 1;
+    }
+    return Math.floor(Math.random() * max) + 1;
+  }
+
+  function renderEmpty() {
+    diceEl.innerHTML = '';
+    for (let i = 0; i < count; i++) {
+      const d = document.createElement('div');
+      d.className = 'die';
+      d.innerHTML = '<div class="kind">W' + sides + '</div><div class="val">–</div>';
+      diceEl.appendChild(d);
+    }
+    totalEl.innerHTML = 'Summe: <strong>–</strong>';
+  }
+
+  function roll() {
+    const values = [];
+    for (let i = 0; i < count; i++) values.push(rand(sides));
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+    const sum = values.reduce((a,b) => a + b, 0);
+
+    diceEl.innerHTML = '';
+    values.forEach((v) => {
+      const d = document.createElement('div');
+      d.className = 'die';
+      if (count > 1 && v === max) d.classList.add('max');
+      if (count > 1 && v === min && min !== max) d.classList.add('min');
+      d.innerHTML = '<div class="kind">W' + sides + '</div><div class="val">' + v + '</div>';
+      diceEl.appendChild(d);
+    });
+
+    totalEl.innerHTML = 'Summe: <strong>' + sum + '</strong>';
+    metaEl.textContent = count + ' × W' + sides + ' · Einzelwerte: ' + values.join(', ');
+
+    history.unshift({count, sides, values, sum, time: new Date()});
+    history = history.slice(0, 5);
+    renderHistory();
+  }
+
+  function renderHistory() {
+    if (!history.length) { historyEl.innerHTML = ''; return; }
+    historyEl.innerHTML = history.map((h, i) => {
+      const t = h.time.toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+      const label = i === 0 ? 'Gerade eben' : t;
+      return '<div class="hist"><strong>' + label + ':</strong> ' + h.count + '×W' + h.sides + ' → ' + h.values.join(', ') + ' (Summe ' + h.sum + ')</div>';
+    }).join('');
+  }
+
+  rollBtn.addEventListener('click', () => {
+    // kleines Roll-Feedback
+    const dice = diceEl.querySelectorAll('.die');
+    dice.forEach(d => d.classList.add('rolling'));
+    rollBtn.disabled = true;
+    setTimeout(() => {
+      roll();
+      rollBtn.disabled = false;
+      rollBtn.focus({preventScroll:true});
+    }, 180);
+  });
+
+  renderEmpty();
+})();
+</script>
+</body>
+</html>
