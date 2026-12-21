@@ -33,15 +33,41 @@
     .roll:hover{filter:brightness(.98)}
     .roll:active{transform:translateY(1px)}
     .roll:disabled{opacity:.75;cursor:wait}
-    .result-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+    .result-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
     .result-head h2{margin:0;font-size:1rem}
     .total{font-size:.88rem;color:var(--muted)}
     .total strong{color:var(--ink);font-size:1rem}
+    .mini-btn{min-height:32px;padding:5px 10px;border-radius:8px;border:1px solid #dbe1f0;background:#fff;color:#3a4155;font:inherit;font-size:.78rem;font-weight:800;cursor:pointer}
+    .mini-btn[aria-pressed="true"]{background:#eef2ff;border-color:var(--accent);color:#2f55d4}
+    .mini-btn:disabled{opacity:.45;cursor:not-allowed}
+    .mini-btn:focus-visible{outline:3px solid #c9d6ff;outline-offset:2px}
 
-    .dice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 6px;align-items:start;justify-items:center;padding:6px 0}
+    .dice-area{position:relative;min-height:120px;padding:12px 10px;border-radius:16px;
+      background:
+        radial-gradient(120% 90% at 50% 10%, #3f8f5a 0%, #2f7348 55%, #245b39 100%);
+      box-shadow:inset 0 0 0 2px rgba(255,255,255,.08), inset 0 0 40px rgba(0,0,0,.18), 0 4px 10px rgba(20,40,20,.08);
+      border:4px solid #8a5a35}
+    .dice{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;align-items:start;justify-items:center;padding:6px 0;position:relative;z-index:1}
+    .cover-sheet{display:none;position:absolute;inset:0;border-radius:12px;
+      background:
+        repeating-linear-gradient(90deg, rgba(120,80,40,.04) 0 10px, rgba(255,245,225,.03) 10px 20px),
+        linear-gradient(160deg,#dcc79f 0%,#caa87a 45%,#d8c29a 100%);
+      border:2px solid #b89463;box-shadow:inset 0 0 0 2px rgba(255,245,225,.35),0 4px 10px rgba(60,40,20,.08);
+      align-items:center;justify-content:center;z-index:5}
+    .cover-sheet.show{display:flex}
+    .cover-sheet::before{content:"";position:absolute;inset:10px;border:1px dashed rgba(120,80,40,.25);border-radius:10px}
+    .cover-sheet::after{content:"";position:absolute;top:14px;right:18px;width:54px;height:18px;background:rgba(255,250,235,.45);border:1px solid rgba(140,100,60,.15);transform:rotate(6deg);border-radius:2px}
+    .cover-sheet span{font-weight:900;color:#7a5a35;font-size:1.1rem;letter-spacing:.04em;transform:rotate(-4deg);background:rgba(255,248,235,.35);padding:8px 14px;border-radius:8px}
     .dice.single{grid-template-columns:1fr;}
     .dice.pair{grid-template-columns:repeat(2,minmax(0,1fr));max-width:360px;margin-left:auto;margin-right:auto;}
-    .die-wrap{display:flex;flex-direction:column;align-items:center;gap:8px}
+    .die-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;position:relative}
+    .die-wrap.lockable{cursor:pointer}
+    .die-wrap.lockable .cube{transition:transform .15s, box-shadow .15s, filter .15s}
+    .die-wrap.locked .cube{outline:3px solid #5b7cfa;outline-offset:3px}
+    .die-wrap.locked::after{content:"fixiert";position:absolute;top:-8px;right:-2px;background:#5b7cfa;color:#fff;font-size:.62rem;font-weight:800;padding:2px 6px;border-radius:999px;line-height:1.2;box-shadow:0 2px 6px rgba(91,124,250,.25)}
+    .die-wrap.covered .cube{opacity:1}
+    .cover-back{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:900;color:#8a7a63;letter-spacing:.04em}
+    .cover-back span{opacity:.75}
     @media (max-width:480px){
       .dice{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 4px;}
       .dice.single{grid-template-columns:1fr;}
@@ -59,13 +85,13 @@
     .die-kind{font-size:.78rem;font-weight:700;color:#7a8193;letter-spacing:.03em}
 
     .cube{
-      width:70px;height:70px;border-radius:14px;position:relative;
+      width:60px;height:60px;border-radius:12px;position:relative;
       background:
-        radial-gradient(circle at 28% 25%, #ffffff 0%, #fffaf0 35%, #f0e8d8 100%);
-      border:2px solid #d8cfbf;
+        radial-gradient(circle at 28% 25%, #ffffff 0%, #fffaf0 35%, #efe4cf 100%);
+      border:2px solid #cfc2ab;
       box-shadow:
-        0 6px 0 #d6cabb,
-        0 10px 14px rgba(40,30,20,.16),
+        0 6px 0 #cdbda7,
+        0 10px 14px rgba(30,20,10,.2),
         inset 0 2px 3px rgba(255,255,255,.9);
       display:flex;align-items:center;justify-content:center;
       transform-origin:50% 60%;
@@ -80,20 +106,20 @@
 
     /* Polyeder-Würfel: Form selbst ist der Würfel */
     .cube.poly-die{
-      width:76px;height:76px;border:0 !important;border-radius:0;background:none !important;box-shadow:none !important;
+      width:66px;height:66px;border:0 !important;border-radius:0;background:none !important;box-shadow:none !important;
       filter:none;
     }
     .cube.poly-die::before{display:none}
     .die-wrap.max .cube.poly-die,.die-wrap.min .cube.poly-die{box-shadow:none !important;border:0 !important;background:none !important;}
 
     /* W6 pips */
-    .pips{width:48px;height:48px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px;padding:3px}
-    .pip{width:10px;height:10px;border-radius:50%;background:transparent;justify-self:center;align-self:center}
-    .pip.on{background:radial-gradient(circle at 35% 35%, #4a4540 0%, #1f1c19 70%);box-shadow:inset 0 1px 2px rgba(255,255,255,.25)}
+    .pips{width:42px;height:42px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;padding:3px}
+    .pip{width:9px;height:9px;border-radius:50%;background:transparent;justify-self:center;align-self:center}
+    .pip.on{background:radial-gradient(circle at 35% 35%, #3a3530 0%, #141210 75%);box-shadow:inset 0 1px 2px rgba(255,255,255,.25)}
 
     /* W8/W10 number die */
     .poly{
-      width:76px;height:76px;display:flex;align-items:center;justify-content:center;position:relative;
+      width:66px;height:66px;display:flex;align-items:center;justify-content:center;position:relative;
     }
     .poly svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 3px 0 rgba(0,0,0,.12)) drop-shadow(0 6px 6px rgba(30,30,50,.12))}
     .poly .num{position:absolute;z-index:2;font-size:1.7rem;font-weight:900;color:#34406f;line-height:1;text-shadow:0 1px 0 rgba(255,255,255,.5);left:50%;top:58%;transform:translate(-50%,-50%)}
@@ -103,14 +129,14 @@
 
     /* Coin */
     .cube.coin-die{
-      width:74px;height:74px;border-radius:50%;
+      width:64px;height:64px;border-radius:50%;
       background:radial-gradient(circle at 32% 28%, #ffe9a6 0%, #f7c948 35%, #e3a61b 70%, #c8830f 100%) !important;
       border:4px solid #d89a1a !important;
       box-shadow:0 5px 0 #b97a10, 0 10px 14px rgba(60,35,5,.22), inset 0 2px 4px rgba(255,255,255,.7), inset 0 -4px 8px rgba(140,70,0,.18) !important;
     }
     .cube.coin-die::before{inset:6px;border-radius:50%;border:2px solid rgba(255,245,190,.65);}
-    .coin-face{width:56px;height:56px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
-    .coin-face svg{width:56px;height:56px;display:block}
+    .coin-face{width:48px;height:48px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1}
+    .coin-face svg{width:48px;height:48px;display:block}
     .coin-zahl{font-size:1.6rem;font-weight:900;color:#7a4300;text-shadow:0 1px 0 rgba(255,235,170,.8);line-height:1;font-variant-numeric:tabular-nums}
     .coin-label{font-size:.72rem;font-weight:800;color:#8a5a10;letter-spacing:.02em;margin-top:-2px}
 
@@ -178,13 +204,15 @@
       <button type="button" class="roll" id="rollBtn">Würfeln</button>
     </section>
 
-    <section class="card" aria-labelledby="resultTitle">
+    <section class="card" aria-label="Wurf">
       <div class="result-head">
-        <h2 id="resultTitle">Ergebnis</h2>
         <div class="total" id="total">Summe: <strong>–</strong></div>
+        <button type="button" class="mini-btn" id="coverBtn" aria-pressed="false" disabled>Verdecken</button>
       </div>
-      <div class="dice" id="dice" aria-live="polite"></div>
-      <div class="meta" id="meta">Bereit.</div>
+      <div class="dice-area" id="diceArea">
+        <div class="dice" id="dice" aria-live="polite"></div>
+        <div class="cover-sheet" id="coverSheet" aria-hidden="true"><span>verdeckt</span></div>
+      </div>
       <div class="history" id="history" aria-label="Letzte Würfe"></div>
     </section>
 
@@ -196,13 +224,17 @@
   const countChoices = document.getElementById('countChoices');
   const typeChoices = document.getElementById('typeChoices');
   const rollBtn = document.getElementById('rollBtn');
+  const coverBtn = document.getElementById('coverBtn');
+  const coverSheet = document.getElementById('coverSheet');
   const diceEl = document.getElementById('dice');
   const totalEl = document.getElementById('total');
-  const metaEl = document.getElementById('meta');
   const historyEl = document.getElementById('history');
 
   let count = 2;
   let sides = 6; // number (6/8/10/12) or 'coin'
+  let values = null; // current face values
+  let locked = [];   // boolean per die
+  let covered = false;
   let history = [];
   let rolling = false;
 
@@ -224,24 +256,7 @@
     if (coin && count !== 1) setCount(1);
   }
 
-  countChoices.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-count]');
-    if (!btn || btn.disabled) return;
-    const v = Number(btn.getAttribute('data-count'));
-    if (isCoin() && v !== 1) return;
-    setCount(v);
-    renderDice(null);
-  });
 
-  typeChoices.addEventListener('click', (e) => {
-    const btn = e.target.closest('button[data-sides]');
-    if (!btn) return;
-    const raw = btn.getAttribute('data-sides');
-    sides = raw === 'coin' ? 'coin' : Number(raw);
-    typeChoices.querySelectorAll('button[data-sides]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-    syncCountForSides();
-    renderDice(null);
-  });
 
   function rand(max) {
     if (window.crypto && crypto.getRandomValues) {
@@ -265,12 +280,12 @@
   };
 
   const PALETTE = [
-    {id:'blue',   light:'#cfe2ff', mid:'#8fc0ff', dark:'#5a96e6', stroke:'#2a5fb5', edge:'#4a82d8', num:'#174a9a', pip:'#143a7a', cubeA:'#deebff', cubeB:'#9dc6ff', cubeBorder:'#6ea0e0', cubeShadow:'#74a6e4'},
-    {id:'amber',  light:'#ffe8a8', mid:'#ffc84a', dark:'#f0a820', stroke:'#c96f00', edge:'#e08f10', num:'#7a3f00', pip:'#6a3200', cubeA:'#ffedb8', cubeB:'#ffc84f', cubeBorder:'#e09f1a', cubeShadow:'#e6aa2a'},
-    {id:'green',  light:'#d8f2ce', mid:'#9fdd86', dark:'#6fc45a', stroke:'#2f8f42', edge:'#4eae60', num:'#176232', pip:'#125228', cubeA:'#dff5d6', cubeB:'#9cdc84', cubeBorder:'#66b85a', cubeShadow:'#70c064'},
-    {id:'rose',   light:'#ffd8e2', mid:'#ff9fba', dark:'#ec7292', stroke:'#cc446d', edge:'#e06086', num:'#982a50', pip:'#7f2042', cubeA:'#ffdce6', cubeB:'#ff9fba', cubeBorder:'#e67496', cubeShadow:'#e87e9c'},
-    {id:'violet', light:'#e8daff', mid:'#bf98ff', dark:'#9a70e6', stroke:'#6345bd', edge:'#7f60d8', num:'#4a24a0', pip:'#3d1a86', cubeA:'#ebe0ff', cubeB:'#bc95ff', cubeBorder:'#9a78e0', cubeShadow:'#a282e4'},
-    {id:'teal',   light:'#d2f4ee', mid:'#7ed7c8', dark:'#49b8a4', stroke:'#1f8f7d', edge:'#3aa892', num:'#0f6658', pip:'#0d544a', cubeA:'#dcf7f2', cubeB:'#7fd8c8', cubeBorder:'#52bea8', cubeShadow:'#5ecab4'}
+    {id:'blue',   light:'#c7ddff', mid:'#7bb4ff', dark:'#4a89de', stroke:'#2457aa', edge:'#3f78cf', num:'#123f8f', pip:'#11336f', cubeA:'#d6e8ff', cubeB:'#8fc0ff', cubeBorder:'#5e96da', cubeShadow:'#6499da'},
+    {id:'amber',  light:'#ffe39a', mid:'#ffbf2f', dark:'#ea9d10', stroke:'#b86200', edge:'#d88200', num:'#6a3300', pip:'#5a2a00', cubeA:'#ffe9a8', cubeB:'#ffbe35', cubeBorder:'#d89210', cubeShadow:'#de9d18'},
+    {id:'green',  light:'#cff0c0', mid:'#8fd86f', dark:'#5fba4a', stroke:'#267a39', edge:'#43a555', num:'#12572a', pip:'#0f4722', cubeA:'#d8f2c8', cubeB:'#8cd86f', cubeBorder:'#58ad4c', cubeShadow:'#62b656'},
+    {id:'rose',   light:'#ffd0dc', mid:'#ff8fb0', dark:'#e66488', stroke:'#bf3662', edge:'#d8547a', num:'#8a2048', pip:'#731a3b', cubeA:'#ffd6e2', cubeB:'#ff8fb0', cubeBorder:'#dc668c', cubeShadow:'#de7092'},
+    {id:'violet', light:'#e2d2ff', mid:'#b488ff', dark:'#8f62de', stroke:'#5839b0', edge:'#7554cf', num:'#401a96', pip:'#34157a', cubeA:'#e6d8ff', cubeB:'#b286ff', cubeBorder:'#8d6ad8', cubeShadow:'#9574dc'},
+    {id:'teal',   light:'#c8f2ea', mid:'#6fd2c0', dark:'#3eaf98', stroke:'#187f6f', edge:'#309e88', num:'#0c5c50', pip:'#0a4a42', cubeA:'#d4f5ee', cubeB:'#6fd2bf', cubeBorder:'#46b39d', cubeShadow:'#52bea8'}
   ];
 
   function colorFor(index){ return PALETTE[index % PALETTE.length]; }
@@ -403,23 +418,34 @@
 
   function coinName(v) { return v === 1 ? 'Kopf' : 'Zahl'; }
 
-  function renderDice(values, rollingNow) {
+  function renderDice(valuesArg, rollingNow) {
     diceEl.innerHTML = '';
     diceEl.classList.toggle('single', count === 1);
     diceEl.classList.toggle('pair', count === 2);
-    const vals = values || Array.from({length: count}, () => null);
-    const real = values ? values.filter(v => typeof v === 'number') : [];
+    const vals = valuesArg || Array.from({length: count}, () => null);
+    const real = (!covered && valuesArg) ? valuesArg.filter(v => typeof v === 'number') : [];
     const min = real.length ? Math.min(...real) : null;
     const max = real.length ? Math.max(...real) : null;
     const coin = isCoin();
+    const canLock = !!values && !rollingNow && !rolling;
 
     for (let i = 0; i < count; i++) {
       const v = vals[i];
       const color = colorFor(i);
+      const isLocked = !!(locked[i] && values);
       const wrap = document.createElement('div');
-      wrap.className = 'die-wrap' + (rollingNow ? ' rolling' : '');
-      if (!coin && values && count > 1 && v === max) wrap.classList.add('max');
-      if (!coin && values && count > 1 && v === min && min !== max) wrap.classList.add('min');
+      wrap.className = 'die-wrap' + (rollingNow && !isLocked ? ' rolling' : '') + (isLocked ? ' locked' : '') + ((covered && v != null) ? ' covered' : '');
+      wrap.dataset.index = String(i);
+      if (canLock) {
+        wrap.classList.add('lockable');
+        wrap.setAttribute('role', 'button');
+        wrap.setAttribute('tabindex', '0');
+        wrap.setAttribute('aria-pressed', String(isLocked));
+        wrap.setAttribute('aria-label', (isLocked ? 'Fixierung l?sen' : 'W?rfel fixieren') + ' (W?rfel ' + (i + 1) + ')');
+        wrap.title = isLocked ? 'Fixierung l?sen' : 'Fixieren';
+      }
+      if (!covered && !coin && valuesArg && count > 1 && v === max) wrap.classList.add('max');
+      if (!covered && !coin && valuesArg && count > 1 && v === min && min !== max) wrap.classList.add('min');
       if (count > 1 && !rollingNow) {
         const rot = (Math.random() * 24 - 12).toFixed(1);
         wrap.style.transform = 'rotate(' + rot + 'deg)';
@@ -438,7 +464,10 @@
         } else {
           cube.innerHTML = sides === 6 ? pipFace(1, color) : polyFace('?', sides, color);
         }
-        cube.style.opacity = '0.55';
+        cube.style.opacity = '1';
+      } else if (covered) {
+        cube.innerHTML = '<div class="cover-back" aria-label="Verdeckt"><span>?</span></div>';
+        cube.style.opacity = '1';
       } else {
         cube.innerHTML = faceHTML(v, sides, color);
       }
@@ -447,7 +476,7 @@
       diceEl.appendChild(wrap);
     }
 
-    if (!values) totalEl.innerHTML = coin ? 'Ergebnis: <strong>–</strong>' : 'Summe: <strong>–</strong>';
+    if (!valuesArg) totalEl.innerHTML = coin ? 'Ergebnis: <strong>\u2013</strong>' : 'Summe: <strong>\u2013</strong>';
   }
 
   function rollOne() { return rand(isCoin() ? 2 : sides); }
@@ -456,66 +485,165 @@
     const kopf = values.filter(v => v === 1).length;
     const zahl = values.filter(v => v === 2).length;
     const parts = [];
-    if (kopf) parts.push('Kopf ×' + kopf);
-    if (zahl) parts.push('Zahl ×' + zahl);
-    return parts.join(' · ') || '–';
+    if (kopf) parts.push('Kopf \u00d7' + kopf);
+    if (zahl) parts.push('Zahl \u00d7' + zahl);
+    return parts.join(' \u00b7 ') || '\u2013';
+  }
+
+  function updateControls() {
+    const hasValues = !!(values && values.length);
+    coverBtn.disabled = rolling;
+    coverBtn.setAttribute('aria-pressed', String(covered));
+    coverBtn.textContent = covered ? 'Aufdecken' : 'Verdecken';
+    const allLocked = hasValues && locked.length === count && locked.every(Boolean);
+    rollBtn.disabled = rolling || allLocked;
+    const showCovered = covered;
+    coverSheet.classList.toggle('show', showCovered);
+    coverSheet.setAttribute('aria-hidden', String(!showCovered));
+  }
+
+  function showResult() {
+    if (covered) {
+      totalEl.innerHTML = isCoin() ? 'Ergebnis: <strong>?</strong>' : 'Summe: <strong>?</strong>';
+      return;
+    }
+    if (!values) {
+      totalEl.innerHTML = isCoin() ? 'Ergebnis: <strong>\u2013</strong>' : 'Summe: <strong>\u2013</strong>';
+      return;
+    }
+    if (isCoin()) {
+      totalEl.innerHTML = 'Ergebnis: <strong>' + coinSummary(values) + '</strong>';
+    } else {
+      const sum = values.reduce((a,b) => a + b, 0);
+      totalEl.innerHTML = 'Summe: <strong>' + sum + '</strong>';
+    }
   }
 
   function rollFinal() {
-    const values = [];
-    for (let i = 0; i < count; i++) values.push(rollOne());
+    const next = [];
+    for (let i = 0; i < count; i++) {
+      next.push((values && locked[i]) ? values[i] : rollOne());
+    }
+    values = next;
     const sum = values.reduce((a,b) => a + b, 0);
 
     renderDice(values, false);
-    if (isCoin()) {
-      totalEl.innerHTML = 'Ergebnis: <strong>' + coinSummary(values) + '</strong>';
-      metaEl.textContent = count + ' × Münze · ' + values.map(coinName).join(', ');
-    } else {
-      totalEl.innerHTML = 'Summe: <strong>' + sum + '</strong>';
-      metaEl.textContent = count + ' × W' + sides + ' · Einzelwerte: ' + values.join(', ');
-    }
+    showResult();
+    updateControls();
 
-    history.unshift({count, sides, values, sum, time: new Date()});
+    history.unshift({count, sides, values: values.slice(), sum, time: new Date()});
     history = history.slice(0, 3);
     renderHistory();
   }
 
   function renderHistory() {
     if (!history.length) { historyEl.innerHTML = ''; return; }
+    if (covered) {
+      historyEl.innerHTML = '<div class="hist">Verlauf verdeckt.</div>';
+      return;
+    }
     historyEl.innerHTML = history.map((h, i) => {
       const t = h.time.toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
       const label = i === 0 ? 'Gerade eben' : t;
       if (h.sides === 'coin') {
-        return '<div class="hist"><strong>' + label + ':</strong> ' + h.count + '×Münze → ' + h.values.map(coinName).join(', ') + ' (' + coinSummary(h.values) + ')</div>';
+        return '<div class="hist"><strong>' + label + ':</strong> ' + h.count + '\u00d7M?nze \u00b7 ' + h.values.map(coinName).join(', ') + ' (' + coinSummary(h.values) + ')</div>';
       }
-      return '<div class="hist"><strong>' + label + ':</strong> ' + h.count + '×W' + h.sides + ' → ' + h.values.join(', ') + ' (Summe ' + h.sum + ')</div>';
+      return '<div class="hist"><strong>' + label + ':</strong> ' + h.count + '\u00d7W' + h.sides + ' \u00b7 ' + h.values.join(', ') + ' (Summe ' + h.sum + ')</div>';
     }).join('');
   }
 
+  function resetRollState() {
+    values = null;
+    locked = Array.from({length: count}, () => false);
+    covered = false;
+    renderDice(null, false);
+    showResult();
+    updateControls();
+  }
+
+  function toggleLock(index) {
+    if (rolling || !values || index < 0 || index >= count) return;
+    locked[index] = !locked[index];
+    renderDice(values, false);
+    showResult();
+    updateControls();
+  }
+
+  diceEl.addEventListener('click', (e) => {
+    const wrap = e.target.closest('.die-wrap');
+    if (!wrap || !diceEl.contains(wrap)) return;
+    const idx = Number(wrap.dataset.index);
+    if (Number.isNaN(idx)) return;
+    toggleLock(idx);
+  });
+
+  diceEl.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const wrap = e.target.closest('.die-wrap');
+    if (!wrap || !diceEl.contains(wrap)) return;
+    e.preventDefault();
+    const idx = Number(wrap.dataset.index);
+    if (Number.isNaN(idx)) return;
+    toggleLock(idx);
+  });
+
+  coverBtn.addEventListener('click', () => {
+    if (rolling) return;
+    covered = !covered;
+    renderDice(values, false);
+    showResult();
+    renderHistory();
+    updateControls();
+  });
+
   rollBtn.addEventListener('click', () => {
     if (rolling) return;
+    const hasValues = !!values;
+    const allLocked = hasValues && locked.length === count && locked.every(Boolean);
+    if (allLocked) return;
     rolling = true;
-    rollBtn.disabled = true;
-    metaEl.textContent = isCoin() ? 'Werfe Münze…' : 'Würfeln…';
+    updateControls();
 
     const duration = 700;
     const interval = 90;
     const start = Date.now();
     const timer = setInterval(() => {
-      const temp = Array.from({length: count}, () => rollOne());
+      const temp = Array.from({length: count}, (_, i) => (values && locked[i]) ? values[i] : rollOne());
       renderDice(temp, true);
       if (Date.now() - start >= duration) {
         clearInterval(timer);
         rollFinal();
         rolling = false;
-        rollBtn.disabled = false;
+        updateControls();
         rollBtn.focus({preventScroll:true});
       }
     }, interval);
   });
 
-  renderDice(null, false);
+  // count/type handlers
+  countChoices.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-count]');
+    if (!btn || btn.disabled) return;
+    const v = Number(btn.getAttribute('data-count'));
+    if (isCoin() && v !== 1) return;
+    setCount(v);
+    resetRollState();
+  });
+
+  typeChoices.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-sides]');
+    if (!btn) return;
+    const raw = btn.getAttribute('data-sides');
+    sides = raw === 'coin' ? 'coin' : Number(raw);
+    typeChoices.querySelectorAll('button[data-sides]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    syncCountForSides();
+    resetRollState();
+  });
+
+  syncCountForSides();
+  resetRollState();
 })();
+
 </script>
 </body>
 </html>
