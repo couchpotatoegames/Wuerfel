@@ -519,6 +519,71 @@
     }
   }
 
+  // --- Sound (Web Audio, keine externen Dateien) ---
+  let audioCtx = null;
+  function ensureAudio() {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function playTone({freq=440, freqEnd=null, dur=0.08, vol=0.12, type='sine', when=0, attack=0.005}) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime + when;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (freqEnd) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), t + dur);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol, t + attack);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.02);
+  }
+
+  function playNoise({dur=0.06, vol=0.08, when=0, highpass=700, lowpass=5000}) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const t = ctx.currentTime + when;
+    const len = Math.max(1, Math.floor(ctx.sampleRate * dur));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = highpass;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = lowpass;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(vol, t + 0.005);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(hp).connect(lp).connect(gain).connect(ctx.destination);
+    src.start(t);
+    src.stop(t + dur + 0.02);
+  }
+
+  function soundRollTick() {
+    // Würfel rasseln/klackern beim Rollen
+    playNoise({dur:0.035, vol:0.055, highpass:1200, lowpass:7000});
+    playTone({freq: 900 + Math.random()*500, freqEnd: 300 + Math.random()*100, dur:0.03, vol:0.02, type:'square'});
+  }
+
+  function soundLand(n) {
+    // Würfel landen auf dem Tisch
+    const hits = Math.max(1, Math.min(n || 1, 6));
+    for (let i = 0; i < hits; i++) {
+      const w = i * 0.045 + Math.random() * 0.02;
+      playNoise({dur:0.05, vol:0.10, when:w, highpass:250, lowpass:3500});
+      playTone({freq: 170 + Math.random()*80, freqEnd: 70, dur:0.07, vol:0.085, when:w, type:'sine'});
+      playTone({freq: 1400 + Math.random()*600, freqEnd: 500, dur:0.018, vol:0.015, when:w, type:'square'});
+    }
+  }
+
   function rollFinal() {
     const next = [];
     for (let i = 0; i < count; i++) {
@@ -601,18 +666,22 @@
     const hasValues = !!values;
     const allLocked = hasValues && locked.length === count && locked.every(Boolean);
     if (allLocked) return;
+    ensureAudio();
     rolling = true;
     updateControls();
 
     const duration = 700;
     const interval = 90;
     const start = Date.now();
+    soundRollTick();
     const timer = setInterval(() => {
       const temp = Array.from({length: count}, (_, i) => (values && locked[i]) ? values[i] : rollOne());
       renderDice(temp, true);
+      soundRollTick();
       if (Date.now() - start >= duration) {
         clearInterval(timer);
         rollFinal();
+        soundLand(count);
         rolling = false;
         updateControls();
         rollBtn.focus({preventScroll:true});
